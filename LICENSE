@@ -1,0 +1,160 @@
+# BOXSTONE
+# LICENCIA DE SOFTWARE PROPIETARIO
+## MathEngine — Plataforma de resolución matemática y científica para ingeniería
+
+**Titular del software:** BoxStone
+**Identificador técnico:** kjwank
+**Producto:** MathEngine
+**Versión de la licencia:** 1.0.0
+**Fecha:** 10 de noviembre de 2026
+
+© 2026 BoxStone. Todos los derechos reservados.
+
+---
+
+## 1. OBJETO
+
+La presente licencia establece los términos y condiciones bajo los cuales BoxStone (en adelante, "el Titular") concede el uso del software MathEngine (en adelante, "el Software"), compuesto por su código fuente, código objeto, documentación, archivos de configuración, recursos gráficos y cualquier material asociado.
+
+El Software es propiedad exclusiva del Titular y está protegido por las leyes nacionales e internacionales de propiedad intelectual, derechos de autor y tratados aplicables.
+
+## 2. PROPIEDAD INTELECTUAL
+
+2.1. El Software, en su totalidad, incluyendo su código fuente, arquitectura, diseño, documentación, marcas, logotipos y nombres comerciales, es propiedad exclusiva de BoxStone.
+
+2.2. La presente licencia no transfiere al usuario ningún derecho de propiedad sobre el Software. El usuario adquiere únicamente un derecho limitado de uso, conforme a los términos aquí establecidos.
+
+2.3. Queda expresamente prohibida la eliminación, alteración u ocultamiento de los avisos de copyright, marcas o leyendas de propiedad presentes en el Software.
+
+## 3. CONCESIÓN DE USO
+
+3.1. El Titular concede al usuario una licencia **limitada, no exclusiva, no transferible y revocable** para utilizar el Software, exclusivamente en las condiciones pactadas en el contrato de adquisición o suscripción correspondiente.
+
+3.2. El alcance del uso autorizado (personal, familiar, educativo, profesional o comercial) se define en el contrato o en la modalidad de licencia adquirida.
+
+3.3. Esta licencia no concede derecho alguno sobre el código fuente del Software, salvo que se establezca expresamente por escrito.
+
+## 4. RESTRICCIONES
+
+Queda expresamente prohibido al usuario, sin autorización previa y por escrito del Titular:
+
+4.1. Copiar, reproducir, distribuir, publicar, comunicar o poner a disposición de terceros el Software, en todo o en parte.
+
+4.2. Modificar, adaptar, traducir, transformar o crear obras derivadas del Software.
+
+4.3. Descompilar, desensamblar, aplicar ingeniería inversa o intentar obtener el código fuente del Software por cualquier medio.
+
+4.4. Sublicenciar, alquilar, arrendar, prestar, vender o transferir el Software o los derechos derivados de esta licencia.
+
+4.5. Utilizar el Software para desarrollar productos o servicios competidores.
+
+4.6. Incorporar el Software en otros productos, sistemas o aplicaciones sin autorización expresa.
+
+4.7. Utilizar el Software de forma que infrinja derechos de terceros, la ley aplicable o las normas de propiedad intelectual.
+
+4.8. Eludir, desactivar o interferir con los mecanismos técnicos de protección, control de licencia o autenticación del Software.
+
+## 5. DEPENDENCIAS DE TERCEROS
+
+5.1. El Software puede incorporar o hacer uso de bibliotecas, frameworks y componentes de terceros, cada uno con su propia licencia.
+
+5.2. Dichas dependencias conservan sus licencias originales y no se ven afectadas por la presente licencia propietaria.
+
+5.3. Las dependencias utilizadas por MathEngine son, en su totalidad, de licencias permisivas (MIT, BSD, Apache 2.0, PSF, dominio público) compatibles con la distribución de software propietario.
+
+5.4. El detalle de las dependencias y sus licencias se documenta en el archivo `THIRD_PARTY_NOTICES.md`.
+
+5.5. El usuario deberá respetar los términos de las licencias de terceros cuando corresponda.
+
+5.6. Queda prohibida la incorporación al Software de cualquier dependencia con licencia GPL, AGPL u otra licencia copyleft que obligue a liberar el código fuente, salvo autorización expresa y documentada del Titular.
+
+## 6. ACTUALIZACIONES Y VERSIONES
+
+6.1. La presente licencia aplica a la versión del Software adquirida o autorizada.
+
+6.2. Las actualizaciones, mejoras o nuevas versiones podrán estar sujetas a términos adicionales o a una nueva licencia.
+
+6.3. El Titular no está obligado a proporcionar actualizaciones, salvo que se establezca en el contrato correspondiente.
+
+## 7. PLAZO Y TERMINACIÓN
+
+7.1. La licencia entra en vigor en el momento de la adquisición o autorización de uso y se mantiene vigente mientras el usuario cumpla con estos términos.
+
+7.2. El Titular podrá suspender o revocar la licencia de forma inmediata, sin necesidad de aviso previo, en caso de incumplimiento de cualquiera de las cláusulas de esta licencia.
+
+7.3. En caso de terminación, el usuario deberá cesar todo uso del Software y destruir todas las copias en su poder.
+
+7.4. La terminación de la licencia no exonera al usuario de las obligaciones asumidas con anterioridad, ni del pago de las cantidades adeudadas.
+
+## 8. GARANTÍAS
+
+8.1. El Software se proporciona "tal cual" ("as is"), sin garantías de ningún tipo, expresas o implícitas.
+
+8.2. El Titular no garantiza que el Software funcione sin interrupciones, esté libre de errores o cumpla con expectativas específicas del usuario.
+
+8.3. El Titular no será responsable de los daños directos, indirectos, incidentales, especiales o consecuentes derivados del uso o la imposibilidad de uso del Software, incluyendo pérdida de datos, lucro cesante o interrupción de actividades.
+
+8.4. El Titular no garantiza la exactitud matemática absoluta de los resultados producidos por el Software. El usuario es responsable de verificar los resultados conforme a las advertencias documentadas en `docs/VALIDACION_MATEMATICA.md` y `docs/POLITICA_PRUEBAS.md`.
+
+8.5. El Software es una herramienta de apoyo al estudio y al trabajo profesional. No sustituye el criterio del usuario ni la verificación independiente de los resultados.
+
+## 9. RESPONSABILIDAD DEL USUARIO
+
+9.1. El usuario es responsable del uso que haga del Software y de los resultados obtenidos.
+
+9.2. El usuario se compromete a no utilizar el Software para fines ilícitos, contrarios a la moral o que perjudiquen a terceros.
+
+9.3. El usuario asume la responsabilidad de mantener la confidencialidad de sus credenciales de acceso, cuando las hubiera.
+
+## 10. CONTRIBUCIONES
+
+10.1. Cualquier contribución, sugerencia, mejora o aporte realizado por terceros al Software requerirá la aceptación previa de un acuerdo de cesión de derechos a favor de BoxStone, salvo pacto expreso en contrario.
+
+10.2. El Titular se reserva el derecho de aceptar o rechazar cualquier contribución sin obligación de justificación.
+
+10.3. Las condiciones para contribuir se detallan en el archivo `CONTRIBUTING.md`.
+
+## 11. PROTECCIÓN DE DATOS
+
+11.1. El Software está diseñado con un enfoque de procesamiento local, conforme a lo establecido en `docs/ESTRATEGIA_EJECUCION.md`.
+
+11.2. El Titular no recopila datos del usuario a través del Software, salvo que se indique expresamente en la documentación correspondiente.
+
+11.3. El usuario es responsable del tratamiento de los datos que introduzca en el Software.
+
+## 12. MODIFICACIONES DE LA LICENCIA
+
+12.1. El Titular se reserva el derecho de modificar esta licencia para futuras versiones del Software.
+
+12.2. Las modificaciones no afectarán retroactivamente a las licencias ya concedidas, salvo que la ley aplicable disponga lo contrario.
+
+12.3. Las nuevas versiones de la licencia se documentarán en el repositorio oficial del proyecto y en `CHANGELOG.md`.
+
+## 13. LEGISLACIÓN APLICABLE Y JURISDICCIÓN
+
+13.1. La presente licencia se rige por las leyes de la República del Perú.
+
+13.2. Cualquier controversia derivada de la interpretación o aplicación de esta licencia se someterá a la jurisdicción de los tribunales competentes de la República del Perú.
+
+13.3. Si alguna cláusula de esta licencia fuera declarada nula o inaplicable, las demás cláusulas conservarán su validez.
+
+## 14. CONTACTO
+
+Para consultas relacionadas con licencias, permisos de uso, distribución o cualquier otro aspecto legal del Software, dirigirse al Titular:
+
+**Titular:** BoxStone
+**Proyecto:** MathEngine
+**Identificador técnico:** kjwank
+
+## 15. ACEPTACIÓN
+
+El uso, la instalación, la copia o la distribución del Software implican la aceptación plena y sin reservas de los términos de esta licencia.
+
+Si el usuario no está de acuerdo con estos términos, deberá abstenerse de utilizar el Software y proceder a su desinstalación y eliminación.
+
+---
+
+**BOXSTONE**
+**MathEngine — Plataforma de resolución matemática y científica para ingeniería**
+
+© 2026 BoxStone. Todos los derechos reservados.

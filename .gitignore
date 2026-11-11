@@ -1,0 +1,41 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+dist/
+coverage/
+.npm/
+
+# Variables y secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Editores
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Archivos temporales del proyecto
+para_retomar_chat.txt
