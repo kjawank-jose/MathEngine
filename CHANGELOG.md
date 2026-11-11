@@ -21,6 +21,25 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ---
 
+## [Entorno de desarrollo — Backend] — 2026-11-11
+
+### Configurado
+
+- Creación del entorno virtual del backend (`backend/.venv`) con Python 3.14.3.
+- Creación de `backend/requirements.txt` con versiones fijadas compatibles con Python 3.14.
+- Instalación exitosa de las dependencias del backend: FastAPI, Uvicorn, Pydantic, SymPy, NumPy, SciPy, mpmath, Pint, Matplotlib, OpenCV, ruff, mypy, pytest y pytest-cov.
+
+### Ajustes técnicos
+
+- **Pydantic**: se actualizó de la versión inicialmente prevista (2.10.6) a 2.14.3 para resolver la incompatibilidad de `pydantic-core` (compilado con PyO3 0.22) con Python 3.14. La versión 2.13+ publica wheels precompilados para Python 3.14.
+- **FastAPI**: se actualizó de 0.115.12 a 0.162.4 para garantizar compatibilidad con Pydantic 2.14.3.
+- **pydantic-settings**: se actualizó de 2.7.1 a 2.16.2 por la misma razón.
+
+### Estado
+
+- Entorno del backend listo para iniciar la implementación.
+- Fecha de configuración: 11 de noviembre de 2026.
+
 ## [ESTADO_PROYECTO v1.4.0] — 2026-11-10
 
 ### Aprobado

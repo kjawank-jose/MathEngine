@@ -1,0 +1,15 @@
+﻿fastapi==0.162.4
+uvicorn[standard]==0.34.0
+pydantic==2.14.3
+pydantic-settings==2.16.2
+sympy==1.14.0
+numpy==2.3.2
+scipy==1.16.1
+mpmath==1.3.0
+pint==0.26.1
+matplotlib==3.10.1
+opencv-python==4.11.0.86
+ruff==0.14.14
+mypy==1.15.0
+pytest==8.3.4
+pytest-cov==6.0.0
