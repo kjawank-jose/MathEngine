@@ -53,12 +53,15 @@ class MathEngineError(Exception):
         self,
         message: str | None = None,
         *,
+        code: str | None = None,
         details: str | None = None,
         module: str = "system",
         operation: str = "",
         http_status: int | None = None,
     ) -> None:
         self.message = message or self.default_message
+        if code is not None:
+            self.code = code
         self.details = details
         self.module = module
         self.operation = operation
@@ -196,9 +199,7 @@ async def math_engine_exception_handler(
     )
 
 
-async def global_exception_handler(
-    request: Request, exc: Exception
-) -> JSONResponse:
+async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """
     Maneja cualquier excepción no capturada.
 
