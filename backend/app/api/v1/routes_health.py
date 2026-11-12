@@ -16,12 +16,12 @@ Conforme a ME-009 sección 6.1.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter
 
 from app.core.config import settings
 from app.schemas.common import HealthData, HealthResponse, build_success
-
 
 router = APIRouter(tags=["Health"])
 
@@ -51,7 +51,7 @@ router = APIRouter(tags=["Health"])
         }
     },
 )
-async def health() -> dict:
+async def health() -> dict[str, Any]:
     """
     Verifica que el backend está disponible.
 

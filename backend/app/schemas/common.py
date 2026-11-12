@@ -18,10 +18,9 @@ Conforme a ME-009 sección 4 y ME-012 sección 7.
 
 from __future__ import annotations
 
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel, Field
-
 
 # ---------------------------------------------------------------------------
 # Tipos genéricos
@@ -130,7 +129,7 @@ class BaseResponse(BaseModel):
     )
 
 
-class SuccessResponse(BaseResponse, Generic[DataT]):
+class SuccessResponse[DataT](BaseResponse):
     """
     Respuesta exitosa con datos específicos del endpoint.
 
