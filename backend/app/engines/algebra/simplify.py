@@ -180,7 +180,7 @@ def _build_steps(original: sp.Expr, simplified: sp.Expr) -> list[dict[str, Any]]
     Para simplify, solo se documenta el paso de simplificación.
     En versiones futuras se pueden añadir pasos intermedios.
     """
-    if original == simplified:
+    if sp.count_ops(original) == sp.count_ops(simplified):
         return []
 
     return [
