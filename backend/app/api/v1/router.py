@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1 import routes_algebra, routes_health
+from app.api.v1 import routes_algebra, routes_calculus, routes_health
 
 # ---------------------------------------------------------------------------
 # Router de la versión 1
@@ -38,10 +38,15 @@ api_router.include_router(routes_health.router)
 api_router.include_router(routes_algebra.router)
 
 # ---------------------------------------------------------------------------
+# Endpoints de cálculo (ME-009 sección 6.3)
+# ---------------------------------------------------------------------------
+
+api_router.include_router(routes_calculus.router)
+
+# ---------------------------------------------------------------------------
 # Endpoints de Etapa 1 (se irán incorporando en los siguientes pasos)
 # ---------------------------------------------------------------------------
 #
-# from app.api.v1 import routes_calculus, routes_linear_algebra
+# from app.api.v1 import routes_linear_algebra
 #
-# api_router.include_router(routes_calculus.router)
 # api_router.include_router(routes_linear_algebra.router)

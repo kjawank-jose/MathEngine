@@ -1,0 +1,176 @@
+# MathEngine — Developed by BoxStone
+# Technical namespace: kjwank
+# © 2026 BoxStone. Todos los derechos reservados.
+# Este archivo forma parte de MathEngine y se distribuye bajo la licencia propietaria del proyecto.
+# Consultar el archivo LICENSE en la raíz del repositorio.
+
+"""
+Modelos de datos del módulo de cálculo diferencial.
+
+Define las estructuras de request y response para los endpoints:
+- POST /api/v1/calculus/differentiate
+- POST /api/v1/calculus/limit
+
+Conforme a ME-009 secciones 6.3 y 8.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from app.schemas.common import SuccessResponse
+
+# ---------------------------------------------------------------------------
+# Modelos de request
+# ---------------------------------------------------------------------------
+
+
+class DifferentiateRequest(BaseModel):
+    """Solicitud del endpoint /calculus/differentiate."""
+
+    expression: str = Field(
+        ...,
+        description="Expresión a derivar.",
+        examples=["x^3 + 2*x"],
+        min_length=1,
+        max_length=1000,
+    )
+    variable: str = Field(
+        default="x",
+        description="Variable de derivación.",
+        examples=["x"],
+        min_length=1,
+        max_length=1,
+    )
+    order: int = Field(
+        default=1,
+        description="Orden de la derivada (1 = primera derivada).",
+        examples=[1],
+        ge=1,
+        le=10,
+    )
+
+
+class LimitRequest(BaseModel):
+    """Solicitud del endpoint /calculus/limit."""
+
+    expression: str = Field(
+        ...,
+        description="Expresión de la que se calcula el límite.",
+        examples=["sin(x)/x"],
+        min_length=1,
+        max_length=1000,
+    )
+    variable: str = Field(
+        default="x",
+        description="Variable del límite.",
+        examples=["x"],
+        min_length=1,
+        max_length=1,
+    )
+    point: str = Field(
+        default="0",
+        description="Punto al que tiende la variable (número, 'oo', '-oo').",
+        examples=["0", "oo", "-oo", "3"],
+        min_length=1,
+        max_length=50,
+    )
+    direction: Literal["+", "-", "+-"] = Field(
+        default="+-",
+        description="Dirección del límite: '+', '-', '+-'.",
+        examples=["+-"],
+    )
+
+
+# ---------------------------------------------------------------------------
+# Modelos de respuesta
+# ---------------------------------------------------------------------------
+
+
+class StepData(BaseModel):
+    """Un paso de resolución."""
+
+    index: int = Field(..., description="Número del paso.", examples=[1])
+    description: str = Field(
+        ...,
+        description="Descripción del paso.",
+        examples=["Derivar la expresión respecto de 'x' usando reglas de derivación."],
+    )
+    expression: str = Field(
+        ...,
+        description="Expresión matemática del paso.",
+        examples=["3*x**2 + 2"],
+    )
+
+
+class VerificationData(BaseModel):
+    """Resultado de la verificación del cálculo."""
+
+    method: str = Field(
+        ...,
+        description="Método de verificación aplicado.",
+        examples=["integrate", "numeric"],
+    )
+    passed: bool = Field(
+        ...,
+        description="Indica si la verificación fue exitosa.",
+        examples=[True],
+    )
+    details: str | None = Field(
+        default=None,
+        description="Detalle adicional o None.",
+    )
+
+
+class DifferentiateData(BaseModel):
+    """Resultado del endpoint /calculus/differentiate."""
+
+    input: str = Field(..., description="Expresión original.")
+    variable: str = Field(..., description="Variable de derivación.")
+    order: int = Field(..., description="Orden de la derivada.")
+    result: str = Field(..., description="Derivada como cadena.")
+    result_latex: str = Field(..., description="Derivada en LaTeX.")
+    exact: bool = Field(..., description="Indica si el resultado es exacto.")
+    steps: list[StepData] = Field(
+        default_factory=list,
+        description="Pasos de resolución.",
+    )
+    verification: VerificationData = Field(
+        ...,
+        description="Resultado de la verificación.",
+    )
+
+
+class LimitData(BaseModel):
+    """Resultado del endpoint /calculus/limit."""
+
+    input: str = Field(..., description="Expresión original.")
+    variable: str = Field(..., description="Variable del límite.")
+    point: str = Field(..., description="Punto al que tiende la variable.")
+    direction: str = Field(..., description="Dirección del límite.")
+    result: str = Field(..., description="Resultado del límite como cadena.")
+    result_latex: str = Field(..., description="Resultado en LaTeX.")
+    exact: bool = Field(..., description="Indica si el resultado es exacto.")
+    steps: list[StepData] = Field(
+        default_factory=list,
+        description="Pasos de resolución.",
+    )
+    verification: VerificationData = Field(
+        ...,
+        description="Resultado de la verificación.",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Respuestas tipadas
+# ---------------------------------------------------------------------------
+
+
+class DifferentiateResponse(SuccessResponse[DifferentiateData]):
+    """Respuesta del endpoint /calculus/differentiate."""
+
+
+class LimitResponse(SuccessResponse[LimitData]):
+    """Respuesta del endpoint /calculus/limit."""
