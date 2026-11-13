@@ -21,24 +21,43 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ---
 
-## [Entorno de desarrollo — Backend] — 2026-11-11
+## [Tests v1.0.0] — 2026-11-12
 
-### Configurado
+### Aprobado
 
-- Creación del entorno virtual del backend (`backend/.venv`) con Python 3.14.3.
-- Creación de `backend/requirements.txt` con versiones fijadas compatibles con Python 3.14.
-- Instalación exitosa de las dependencias del backend: FastAPI, Uvicorn, Pydantic, SymPy, NumPy, SciPy, mpmath, Pint, Matplotlib, OpenCV, ruff, mypy, pytest y pytest-cov.
-
-### Ajustes técnicos
-
-- **Pydantic**: se actualizó de la versión inicialmente prevista (2.10.6) a 2.14.3 para resolver la incompatibilidad de `pydantic-core` (compilado con PyO3 0.22) con Python 3.14. La versión 2.13+ publica wheels precompilados para Python 3.14.
-- **FastAPI**: se actualizó de 0.115.12 a 0.162.4 para garantizar compatibilidad con Pydantic 2.14.3.
-- **pydantic-settings**: se actualizó de 2.7.1 a 2.16.2 por la misma razón.
+- Implementación de la suite de pruebas del módulo de álgebra.
+- 66 pruebas unitarias, de integración y de API, todas exitosas.
+- Cobertura de código del 95.26% (requisito de ME-011: ≥ 80%).
+- Cobertura por módulo: `router.py` (100%), `routes_algebra.py` (100%), `routes_health.py` (100%), `config.py` (100%), `errors.py` (95.52%), `expand.py` (88.46%), `factor.py` (91.67%), `simplify.py` (81.58%), `solve.py` (91.43%), `limits.py` (100%), `safe_parser.py` (95.45%), `main.py` (100%), `schemas/algebra.py` (100%), `schemas/common.py` (100%).
+- Adopción de `httpx2==2.16.0` como dependencia de pruebas (requerida por Starlette 1.2+ para `TestClient`).
+- Incorporación de `.coverage`, `.coverage.*`, `coverage.xml` y `htmlcov/` al `.gitignore`.
+- Corrección de la prueba `test_parse_invalid_syntax_raises_e_ent_04` (`x ++ 2` es válido en Python; se reemplazó por `x +* 2`).
 
 ### Estado
 
-- Entorno del backend listo para iniciar la implementación.
-- Fecha de configuración: 11 de noviembre de 2026.
+- Suite de pruebas del módulo de álgebra aprobada.
+- Versión: 1.0.0.
+- Fecha: 12 de noviembre de 2026.
+
+## [Módulo de Álgebra v1.0.0] — 2026-11-11
+
+### Aprobado
+
+- Implementación completa del módulo de álgebra (ME-M01).
+- Motor `simplify` con verificación por sustitución numérica.
+- Motor `factor` con verificación por expansión.
+- Motor `expand` con verificación por factorización.
+- Motor `solve` con clasificación de soluciones y verificación por sustitución.
+- Parser seguro `safe_parser` con validación en 3 capas y lista blanca.
+- Control de recursos `limits` con `concurrent.futures` (multiplataforma).
+- 4 endpoints REST: `/algebra/simplify`, `/algebra/factor`, `/algebra/expand`, `/algebra/solve`.
+- Modelos Pydantic de request/response en `schemas/algebra.py`.
+- Manejo uniforme de errores (dominio + validación Pydantic) conforme a ME-009.
+
+### Estado
+
+- Módulo de álgebra funcional y verificado manualmente.
+- Fecha: 11 de noviembre de 2026.
 
 ## [ESTADO_PROYECTO v1.4.0] — 2026-11-10
 
@@ -63,10 +82,9 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 ### Aprobado
 
 - Actualización de la norma de validación matemática de la versión 1.0.0 a la 1.1.0.
-- Incorporación de la sección 12 (política de licencias aplicada al código de validación), con cabecera de copyright obligatoria, reglas para código de terceros y prohibición de exponer el código.
-- Ampliación de la sección 11 (prohibiciones) con las prohibiciones sobre licencias.
-- Actualización de los riesgos identificados (sección 14) con los riesgos de licencias.
-- Actualización de las decisiones pendientes (sección 15).
+- Incorporación de la sección 12 (política de licencias aplicada al código de validación).
+- Ampliación de la sección 11 con las prohibiciones sobre licencias.
+- Actualización de riesgos y decisiones pendientes.
 - Ampliación de referencias cruzadas en el encabezado.
 
 ### Estado
@@ -79,15 +97,11 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Creación del archivo `CONTRIBUTING.md` con la guía de contribución del proyecto.
-- Incorporación del Acuerdo de Cesión de Derechos (CLA) como requisito obligatorio para contribuir.
-- Definición de los requisitos previos para contribuir.
-- Referencia a las convenciones de código (ME-012).
-- Definición de las convenciones de commits y ramas.
-- Definición del proceso de contribución y de los criterios de aceptación de pull requests.
-- Definición de la política sobre dependencias de terceros (prohibición de GPL/AGPL).
-- Definición de la política sobre documentación.
-- Establecimiento de las reglas de propiedad intelectual y conducta.
+- Creación del archivo `CONTRIBUTING.md` con la guía de contribución.
+- Incorporación del Acuerdo de Cesión de Derechos (CLA) como requisito obligatorio.
+- Definición de requisitos previos, convenciones y proceso de contribución.
+- Política sobre dependencias (prohibición de GPL/AGPL).
+- Reglas de propiedad intelectual y conducta.
 
 ### Estado
 
@@ -99,7 +113,7 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Creación del archivo `README.md` con la descripción general del proyecto, el stack técnico, la estructura de carpetas, el índice de documentación, los requisitos, las instrucciones de contribución, la licencia propietaria y las advertencias generales.
+- Creación del archivo `README.md` con descripción general, stack técnico, estructura, índice de documentación, requisitos, instrucciones de contribución, licencia propietaria y advertencias.
 
 ### Estado
 
@@ -112,10 +126,9 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 ### Aprobado
 
 - Actualización de las convenciones de código de la versión 1.0.0 a la 1.1.0.
-- Incorporación de la sección 11 (política de licencias en el código fuente), con cabeceras obligatorias de copyright y reglas para archivos nuevos.
-- Ampliación de la sección 10 con la subsección 10.3 (gestión de dependencias), incluyendo la prohibición explícita de licencias GPL/AGPL.
-- Actualización de los riesgos identificados (sección 15) con los riesgos de licencias.
-- Actualización de las decisiones pendientes (sección 16) con la verificación automática de licencias.
+- Incorporación de la sección 11 (política de licencias en el código fuente).
+- Ampliación de la sección 10 con la subsección 10.3 (gestión de dependencias).
+- Actualización de riesgos y decisiones pendientes.
 - Ampliación de referencias cruzadas en el encabezado.
 
 ### Estado
@@ -130,9 +143,8 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 - Actualización de la estrategia de ejecución de la versión 1.0.0 a la 1.1.0.
 - Incorporación de la subsección 6.3 (relación con la licencia propietaria).
-- Actualización de la sección 10 (límites) para exigir el cumplimiento de la licencia propietaria en toda distribución.
-- Actualización de la sección 11 (riesgos) con el riesgo de distribuir binarios sin `LICENSE` o sin `THIRD_PARTY_NOTICES.md`.
-- Actualización de la sección 12 con las decisiones resueltas (licencia y documentos previos).
+- Actualización de la sección 10 (límites) y de la sección 11 (riesgos).
+- Actualización de la sección 12 con decisiones resueltas.
 - Ampliación de referencias cruzadas en el encabezado.
 
 ### Estado
@@ -147,10 +159,10 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 - Actualización de la arquitectura técnica de la versión 0.1.0 a la 0.2.0.
 - Formalización de la licencia propietaria en la sección 7.
-- Incorporación de las subsecciones 7.2 (licencia del software), 7.3 (dependencias de terceros) y 7.4 (procedimiento para nuevas dependencias).
+- Incorporación de las subsecciones 7.2, 7.3 y 7.4.
 - Remisión de la arquitectura de ejecución (sección 8) a ME-013.
-- Incorporación del criterio de cumplimiento de licencias en los principios arquitectónicos (sección 2) y en los criterios de calidad (sección 12).
-- Actualización de la sección 13 con las decisiones resueltas.
+- Incorporación del criterio de cumplimiento de licencias.
+- Actualización de la sección 13 con decisiones resueltas.
 - Ampliación de referencias cruzadas en el encabezado.
 
 ### Estado
@@ -165,10 +177,10 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 - Actualización del anteproyecto de la versión 1.2.0 a la 1.3.0.
 - Formalización de la licencia propietaria en la sección 12.
-- Incorporación de las subsecciones 12.2 (licencia del software), 12.3 (dependencias de terceros) y 12.4 (reserva de derechos).
-- Actualización de la sección 16 con `LICENSE` y `THIRD_PARTY_NOTICES.md` como documentos aprobados.
+- Incorporación de las subsecciones 12.2, 12.3 y 12.4.
+- Actualización de la sección 16 con `LICENSE` y `THIRD_PARTY_NOTICES.md`.
 - Ampliación de referencias cruzadas en el encabezado.
-- Actualización de la sección 8.3 (procesamiento de imágenes) para incluir la verificación de licencia del modelo OCR.
+- Actualización de la sección 8.3 (licencia del modelo OCR).
 
 ### Estado
 
@@ -180,12 +192,9 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Creación del archivo `THIRD_PARTY_NOTICES.md` con el inventario inicial de dependencias de MathEngine.
-- Documentación de las licencias del backend (Python, FastAPI, SymPy, NumPy, SciPy, mpmath, Pint, Matplotlib, OpenCV, pix2tex).
-- Documentación de las licencias del frontend (React, TypeScript, Vite, KaTeX, Plotly.js, Tailwind CSS, TanStack Query, Recharts).
-- Documentación de las licencias de las bases de datos (SQLite, PostgreSQL).
-- Documentación de las licencias de las herramientas de desarrollo (ruff, mypy, pytest, ESLint, Prettier, Vitest, Git).
-- Declaración de compatibilidad de todas las dependencias con la licencia propietaria.
+- Creación del archivo `THIRD_PARTY_NOTICES.md` con el inventario inicial de dependencias.
+- Documentación de licencias del backend, frontend, bases de datos y herramientas de desarrollo.
+- Declaración de compatibilidad con la licencia propietaria.
 - Establecimiento del procedimiento para incorporar nuevas dependencias.
 
 ### Estado
@@ -198,14 +207,14 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Creación del archivo `LICENSE` con la licencia propietaria de MathEngine.
-- Establecimiento de la titularidad exclusiva de BoxStone sobre el Software.
-- Definición de la concesión de uso limitada, no exclusiva, no transferible y revocable.
-- Definición de las restricciones de uso, copia, modificación, distribución e ingeniería inversa.
-- Establecimiento de la compatibilidad con dependencias de licencias permisivas (MIT, BSD, Apache 2.0, PSF).
-- Prohibición de incorporar dependencias GPL, AGPL u otras licencias copyleft.
-- Definición de las condiciones de contribución mediante cesión de derechos.
-- Establecimiento de la legislación aplicable (República del Perú).
+- Creación del archivo `LICENSE` con la licencia propietaria.
+- Titularidad exclusiva de BoxStone sobre el Software.
+- Concesión de uso limitada, no exclusiva, no transferible y revocable.
+- Restricciones de uso, copia, modificación, distribución e ingeniería inversa.
+- Compatibilidad con dependencias permisivas (MIT, BSD, Apache 2.0, PSF).
+- Prohibición de incorporar dependencias GPL/AGPL.
+- Condiciones para contribuciones mediante cesión de derechos.
+- Legislación aplicable: República del Perú.
 
 ### Estado
 
@@ -218,11 +227,10 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 ### Aprobado
 
 - Actualización del diseño general y diagramas de la versión 1.0.0 a la 1.1.0.
-- Remisión de la sección 8 (ejecución multiplataforma) a ME-013, con nota de que la decisión ya fue resuelta.
-- Remisión de la arquitectura conceptual (sección 2) y de los principios de diseño (sección 7) a ME-007.
+- Remisión de la sección 8 (ejecución multiplataforma) a ME-013.
+- Remisión de la arquitectura conceptual a ME-007.
 - Unificación del estado del documento a Aprobado.
-- Actualización de referencias cruzadas en el encabezado (ME-007 y ME-013).
-- Reorganización del control de versiones (sección 10).
+- Ampliación de referencias cruzadas.
 
 ### Estado
 
@@ -235,11 +243,11 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 ### Aprobado
 
 - Actualización del diseño funcional de la versión 0.1.0 a la 0.2.0.
-- Remisión de la estructura de intercambio de datos (sección 6) a ME-009.
-- Remisión de los estados de procesamiento (sección 7) a ME-009 y ME-010.
-- Remisión de la gestión de errores (sección 8) a ME-010, con la tabla de correspondencia de códigos oficiales.
-- Ampliación de referencias cruzadas en el encabezado (ME-007 a ME-013).
-- Actualización de la sección 11 con el estado de cada decisión pendiente (resueltas vs. pendientes).
+- Remisión de la estructura de intercambio de datos a ME-009.
+- Remisión de estados de procesamiento a ME-009 y ME-010.
+- Remisión de la gestión de errores a ME-010.
+- Ampliación de referencias cruzadas.
+- Actualización de decisiones pendientes.
 - Unificación del estado del documento a Aprobado.
 
 ### Estado
@@ -252,12 +260,12 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Actualización de los casos de uso de la versión 0.1.0 a la 0.2.0.
-- Corrección del typo en la sección 10 (punto 11): "Vali Bdar" → "Validar".
-- Incorporación de la columna "Etapa" en el catálogo de actores y de casos de uso.
-- Nota explícita sobre Docente y Administrador como funcionalidad de Etapa 2+.
-- Actualización de la sección 11 con el estado de cada decisión pendiente (resueltas vs. pendientes).
-- Ampliación de referencias cruzadas en el encabezado.
+- Actualización de casos de uso de la versión 0.1.0 a la 0.2.0.
+- Corrección del typo "Vali Bdar" → "Validar".
+- Incorporación de la columna "Etapa" en actores y casos de uso.
+- Nota sobre Docente y Administrador como funcionalidad de Etapa 2+.
+- Actualización de decisiones pendientes.
+- Ampliación de referencias cruzadas.
 - Unificación del estado del documento a Aprobado.
 
 ### Estado
@@ -270,11 +278,11 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Actualización de la especificación de requisitos de la versión 0.1.0 a la 0.2.0.
-- Remisión de RNF-029 (compatibilidad de ejecución) a ME-013.
-- Actualización de la sección 11 con el estado de cada aspecto pendiente (resueltos vs. pendientes).
-- Ampliación de la trazabilidad documental (sección 10) con las referencias ME-004 a ME-013.
-- Actualización de referencias cruzadas en el encabezado.
+- Actualización de requisitos de la versión 0.1.0 a la 0.2.0.
+- Remisión de RNF-029 a ME-013.
+- Actualización de la sección 11 con estado de cada aspecto pendiente.
+- Ampliación de la trazabilidad documental.
+- Actualización de referencias cruzadas.
 - Unificación del estado del documento a Aprobado.
 
 ### Estado
@@ -288,14 +296,14 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 ### Aprobado
 
 - Actualización del anteproyecto de la versión 1.1.0 a la 1.2.0.
-- Reemplazo de la sección 5 (módulos) por referencia a ME-006 para eliminar duplicación y alinear códigos ME-Mxx.
-- Remisión de los requisitos funcionales y no funcionales a ME-003.
-- Remisión de la arquitectura a ME-007 y ME-008.
-- Remisión de la distribución y del alcance sin conexión a ME-013.
-- Remisión de la seguridad y las pruebas a ME-010 y ME-011.
-- Actualización de la sección 16 con la lista real de documentos (ME-001 a ME-016).
+- Reemplazo de la sección 5 (módulos) por referencia a ME-006.
+- Remisión de requisitos a ME-003.
+- Remisión de arquitectura a ME-007 y ME-008.
+- Remisión de distribución y funcionamiento sin conexión a ME-013.
+- Remisión de seguridad y pruebas a ME-010 y ME-011.
+- Actualización de la sección 16 con la lista real de documentos.
 - Unificación del estado del documento a Aprobado.
-- Actualización de referencias cruzadas en el encabezado.
+- Actualización de referencias cruzadas.
 
 ### Estado
 
@@ -307,15 +315,14 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal de las convenciones de código y estilo (`docs/CONVENCIONES_CODIGO.md`).
-- Definición de las convenciones de nomenclatura en Python y TypeScript.
-- Definición de las convenciones de organización de archivos y módulos.
-- Definición de las reglas de tipado estático (`mypy` estricto, `tsc --strict`).
-- Definición de las convenciones de manejo de errores.
-- Definición de las convenciones de documentación interna del código.
+- Aprobación formal de las convenciones de código y estilo.
+- Definición de convenciones de nomenclatura en Python y TypeScript.
+- Definición de organización de archivos y módulos.
+- Definición de reglas de tipado estático.
+- Definición de manejo de errores y documentación interna.
 - Adopción de `ruff` + `mypy` en backend y `ESLint` + `Prettier` + `tsc --noEmit` en frontend.
-- Adopción de Conventional Commits y del formato de ramas por tipo.
-- Definición de las reglas de revisión antes de integrar código.
+- Adopción de Conventional Commits y formato de ramas.
+- Definición de reglas de revisión antes de integrar código.
 
 ### Estado
 
@@ -327,11 +334,11 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal de la política de pruebas y validación matemática (`docs/POLITICA_PRUEBAS.md`).
-- Definición de los niveles de prueba: unitarias, integración, contrato, frontend y extremo a extremo (futuro).
-- Definición de los tipos de prueba matemática: resultado correcto, entrada inválida, caso límite, trazabilidad y regresión.
-- Definición de los criterios mínimos por módulo.
-- Catálogo inicial de casos de referencia para la Etapa 1 (álgebra, cálculo diferencial, cálculo integral y álgebra lineal).
+- Aprobación formal de la política de pruebas y validación matemática.
+- Definición de niveles de prueba.
+- Definición de tipos de prueba matemática.
+- Definición de criterios mínimos por módulo.
+- Catálogo inicial de casos de referencia para la Etapa 1.
 - Definición de la integración con ME-010 y ME-009.
 - Adopción de `pytest` + `pytest-cov` en backend y `Vitest` en frontend.
 - Definición de módulo terminado.
@@ -346,14 +353,14 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal de la estrategia de ejecución en PC y dispositivos móviles (`docs/ESTRATEGIA_EJECUCION.md`).
+- Aprobación formal de la estrategia de ejecución en PC y dispositivos móviles.
 - Adopción de la modalidad principal: backend local en PC y frontend PWA.
 - Definición del alcance del funcionamiento sin conexión.
 - Definición de la estrategia de distribución e instalación.
 - Definición del mecanismo de comunicación entre frontend y backend.
-- Definición de requisitos mínimos orientativos de hardware.
-- Incorporación del objetivo futuro de ejecución autónoma en dispositivos móviles (sección 10.1).
-- Ajuste del alcance del funcionamiento sin conexión: el sistema no requiere Internet, pero en la Etapa 1 el móvil requiere el backend local en la misma red.
+- Definición de requisitos mínimos de hardware.
+- Incorporación del objetivo futuro de ejecución autónoma en dispositivos móviles.
+- Ajuste del alcance del funcionamiento sin conexión.
 
 ### Estado
 
@@ -365,10 +372,10 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal de la norma de validación matemática y seguridad de entrada (`docs/VALIDACION_MATEMATICA.md`).
+- Aprobación formal de la norma de validación matemática y seguridad de entrada.
 - Definición del modelo de validación en capas.
-- Definición de reglas de parseo controlado y listas blancas de símbolos, funciones y operaciones.
-- Definición del control de recursos mediante límites de tiempo y memoria.
+- Definición de reglas de parseo controlado y listas blancas.
+- Definición del control de recursos.
 - Definición de la clasificación uniforme de errores.
 - Definición de las reglas de verificación y trazabilidad.
 
@@ -382,14 +389,14 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal del contrato de API (`docs/CONTRATO_API.md`).
-- Definición de la estructura uniforme de respuesta: `ok`, `data`, `error`, `warnings`, `trace_id`.
-- Definición de los códigos de estado HTTP y su correspondencia con ME-010.
-- Catálogo de endpoints de la Etapa 1: estado, álgebra, cálculo y álgebra lineal.
-- Definición de las reglas de versionado de la API.
-- Definición de la integración con el historial (ME-T03).
-- Definición de las reglas de seguridad y CORS.
-- Incorporación de la cláusula de licencia propietaria en la sección 11.2.
+- Aprobación formal del contrato de API.
+- Definición de la estructura uniforme de respuesta.
+- Definición de códigos de estado HTTP.
+- Catálogo de endpoints de la Etapa 1.
+- Definición de reglas de versionado.
+- Definición de la integración con el historial.
+- Definición de reglas de seguridad y CORS.
+- Incorporación de la cláusula de licencia propietaria.
 
 ### Estado
 
@@ -401,11 +408,11 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ### Aprobado
 
-- Aprobación formal de la estructura oficial del proyecto (`docs/ESTRUCTURA.md`).
+- Aprobación formal de la estructura oficial del proyecto.
 - Definición de la estructura de la raíz, del backend y del frontend.
-- Correspondencia entre los módulos de ME-006 y las carpetas de `engines`.
-- Definición de convenciones de nombres y archivos excluidos del control de versiones.
-- Resolución del duplicado del anteproyecto: se conserva un único `ANTEPROYECTO.md`.
+- Correspondencia entre módulos y carpetas de `engines`.
+- Definición de convenciones de nombres y archivos excluidos.
+- Resolución del duplicado del anteproyecto.
 
 ### Estado
 
