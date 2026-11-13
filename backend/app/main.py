@@ -25,6 +25,7 @@ Conforme a ME-007 sección 3 y ME-008 sección 5.
 from __future__ import annotations
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
@@ -33,6 +34,7 @@ from app.core.errors import (
     MathEngineError,
     global_exception_handler,
     math_engine_exception_handler,
+    validation_exception_handler,
 )
 
 # ---------------------------------------------------------------------------
@@ -69,12 +71,16 @@ app.add_middleware(
 # Manejadores globales de excepciones (ME-009 sección 4, ME-010 sección 9)
 # ---------------------------------------------------------------------------
 
-# El # type: ignore[arg-type] es necesario por un falso positivo de Starlette:
-# add_exception_handler acepta handlers específicos por tipo de excepción,
-# pero su firma tipada exige Callable[[Request, Exception], ...].
+# Los # type: ignore[arg-type] son necesarios por falsos positivos de
+# Starlette: add_exception_handler acepta handlers específicos por tipo de
+# excepción, pero su firma tipada exige Callable[[Request, Exception], ...].
 app.add_exception_handler(
     MathEngineError,
     math_engine_exception_handler,  # type: ignore[arg-type]
+)
+app.add_exception_handler(
+    RequestValidationError,
+    validation_exception_handler,  # type: ignore[arg-type]
 )
 app.add_exception_handler(Exception, global_exception_handler)
 

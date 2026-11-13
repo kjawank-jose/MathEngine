@@ -22,6 +22,7 @@ import uuid
 from typing import Any
 
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 # ---------------------------------------------------------------------------
@@ -195,6 +196,40 @@ async def math_engine_exception_handler(
             details=exc.details,
             module=exc.module,
             operation=exc.operation or request.url.path,
+        ),
+    )
+
+
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """
+    Traduce un error de validación de Pydantic al formato de ME-009.
+
+    Ocurre cuando los datos de la solicitud no cumplen el schema del
+    endpoint (por ejemplo, campo vacío, tipo incorrecto, longitud fuera
+    de rango).
+
+    Conforme a ME-009 sección 4.1 y sección 5.
+    """
+    errors = exc.errors()
+    # Extraer el primer error para el campo `details`.
+    if errors:
+        first = errors[0]
+        loc = ".".join(str(part) for part in first.get("loc", []))
+        msg = first.get("msg", "Error de validación")
+        details = f"{loc}: {msg}"
+    else:
+        details = "Error de validación en la solicitud."
+
+    return JSONResponse(
+        status_code=400,
+        content=build_error_response(
+            code="E-ENT-01",
+            message="La solicitud no es válida.",
+            details=details,
+            module="system",
+            operation=request.url.path,
         ),
     )
 
