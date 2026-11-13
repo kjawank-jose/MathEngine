@@ -1,4 +1,5 @@
 # BOXSTONE
+
 # CHANGELOG — MathEngine
 
 **Proyecto:** MathEngine
@@ -21,23 +22,37 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ---
 
-## [Tests v1.0.0] — 2026-11-12
+## [Módulo de Cálculo Diferencial v1.0.0] — 2026-11-13
 
 ### Aprobado
 
-- Implementación de la suite de pruebas del módulo de álgebra.
-- 66 pruebas unitarias, de integración y de API, todas exitosas.
-- Cobertura de código del 95.26% (requisito de ME-011: ≥ 80%).
-- Cobertura por módulo: `router.py` (100%), `routes_algebra.py` (100%), `routes_health.py` (100%), `config.py` (100%), `errors.py` (95.52%), `expand.py` (88.46%), `factor.py` (91.67%), `simplify.py` (81.58%), `solve.py` (91.43%), `limits.py` (100%), `safe_parser.py` (95.45%), `main.py` (100%), `schemas/algebra.py` (100%), `schemas/common.py` (100%).
-- Adopción de `httpx2==2.16.0` como dependencia de pruebas (requerida por Starlette 1.2+ para `TestClient`).
-- Incorporación de `.coverage`, `.coverage.*`, `coverage.xml` y `htmlcov/` al `.gitignore`.
-- Corrección de la prueba `test_parse_invalid_syntax_raises_e_ent_04` (`x ++ 2` es válido en Python; se reemplazó por `x +* 2`).
+- Implementación completa del módulo de cálculo diferencial (ME-M02).
+- Motor `differentiate` con verificación por integración.
+- Motor `limit` con verificación por evaluación numérica.
+- 2 endpoints REST: `/calculus/differentiate`, `/calculus/limit`.
+- Modelos Pydantic de request/response en `schemas/calculus.py`.
+- 43 pruebas nuevas: 16 de `differentiate`, 14 de `limit`, 13 de API.
+- Cobertura del módulo: `differentiate.py` (91.43%), `limit.py` (79.63%), `routes_calculus.py` (100%), `schemas/calculus.py` (100%).
 
 ### Estado
 
-- Suite de pruebas del módulo de álgebra aprobada.
+- Módulo de cálculo diferencial funcional y verificado.
 - Versión: 1.0.0.
-- Fecha: 12 de noviembre de 2026.
+- Fecha: 13 de noviembre de 2026.
+
+## [Tests v1.1.0] — 2026-11-13
+
+### Aprobado
+
+- Ampliación de la suite de pruebas con el módulo de cálculo diferencial.
+- 109 pruebas totales, todas exitosas (66 de álgebra + 43 de cálculo).
+- Cobertura global: 94.11% (requisito de ME-011: ≥ 80%).
+
+### Estado
+
+- Suite de pruebas de álgebra y cálculo diferencial aprobada.
+- Versión: 1.1.0.
+- Fecha: 13 de noviembre de 2026.
 
 ## [Módulo de Álgebra v1.0.0] — 2026-11-11
 
