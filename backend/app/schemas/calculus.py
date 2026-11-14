@@ -5,11 +5,13 @@
 # Consultar el archivo LICENSE en la raíz del repositorio.
 
 """
-Modelos de datos del módulo de cálculo diferencial.
+Modelos de datos del módulo de cálculo.
 
 Define las estructuras de request y response para los endpoints:
 - POST /api/v1/calculus/differentiate
 - POST /api/v1/calculus/limit
+- POST /api/v1/calculus/integrate
+- POST /api/v1/calculus/definite_integral
 
 Conforme a ME-009 secciones 6.3 y 8.
 """
@@ -84,6 +86,58 @@ class LimitRequest(BaseModel):
     )
 
 
+class IntegrateRequest(BaseModel):
+    """Solicitud del endpoint /calculus/integrate."""
+
+    expression: str = Field(
+        ...,
+        description="Expresión a integrar.",
+        examples=["x^2"],
+        min_length=1,
+        max_length=1000,
+    )
+    variable: str = Field(
+        default="x",
+        description="Variable de integración.",
+        examples=["x"],
+        min_length=1,
+        max_length=1,
+    )
+
+
+class DefiniteIntegralRequest(BaseModel):
+    """Solicitud del endpoint /calculus/definite_integral."""
+
+    expression: str = Field(
+        ...,
+        description="Expresión a integrar.",
+        examples=["x^2"],
+        min_length=1,
+        max_length=1000,
+    )
+    variable: str = Field(
+        default="x",
+        description="Variable de integración.",
+        examples=["x"],
+        min_length=1,
+        max_length=1,
+    )
+    lower: str = Field(
+        default="0",
+        description="Límite inferior (número, '-oo' para impropias).",
+        examples=["0", "-oo"],
+        min_length=1,
+        max_length=50,
+    )
+    upper: str = Field(
+        default="1",
+        description="Límite superior (número, 'oo' para impropias).",
+        examples=["1", "oo"],
+        min_length=1,
+        max_length=50,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Modelos de respuesta
 # ---------------------------------------------------------------------------
@@ -111,7 +165,7 @@ class VerificationData(BaseModel):
     method: str = Field(
         ...,
         description="Método de verificación aplicado.",
-        examples=["integrate", "numeric"],
+        examples=["integrate", "numeric", "differentiate", "antiderivative"],
     )
     passed: bool = Field(
         ...,
@@ -163,6 +217,52 @@ class LimitData(BaseModel):
     )
 
 
+class IntegrateData(BaseModel):
+    """Resultado del endpoint /calculus/integrate."""
+
+    input: str = Field(..., description="Expresión original.")
+    variable: str = Field(..., description="Variable de integración.")
+    type: str = Field(
+        default="indefinite",
+        description="Tipo de integral (siempre 'indefinite').",
+    )
+    result: str = Field(..., description="Integral como cadena (incluye + C).")
+    result_latex: str = Field(..., description="Integral en LaTeX.")
+    exact: bool = Field(..., description="Indica si el resultado es exacto.")
+    steps: list[StepData] = Field(
+        default_factory=list,
+        description="Pasos de resolución.",
+    )
+    verification: VerificationData = Field(
+        ...,
+        description="Resultado de la verificación.",
+    )
+
+
+class DefiniteIntegralData(BaseModel):
+    """Resultado del endpoint /calculus/definite_integral."""
+
+    input: str = Field(..., description="Expresión original.")
+    variable: str = Field(..., description="Variable de integración.")
+    type: str = Field(
+        default="definite",
+        description="Tipo de integral (siempre 'definite').",
+    )
+    lower: str = Field(..., description="Límite inferior.")
+    upper: str = Field(..., description="Límite superior.")
+    result: str = Field(..., description="Resultado como cadena.")
+    result_latex: str = Field(..., description="Resultado en LaTeX.")
+    exact: bool = Field(..., description="Indica si el resultado es exacto.")
+    steps: list[StepData] = Field(
+        default_factory=list,
+        description="Pasos de resolución.",
+    )
+    verification: VerificationData = Field(
+        ...,
+        description="Resultado de la verificación.",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Respuestas tipadas
 # ---------------------------------------------------------------------------
@@ -174,3 +274,11 @@ class DifferentiateResponse(SuccessResponse[DifferentiateData]):
 
 class LimitResponse(SuccessResponse[LimitData]):
     """Respuesta del endpoint /calculus/limit."""
+
+
+class IntegrateResponse(SuccessResponse[IntegrateData]):
+    """Respuesta del endpoint /calculus/integrate."""
+
+
+class DefiniteIntegralResponse(SuccessResponse[DefiniteIntegralData]):
+    """Respuesta del endpoint /calculus/definite_integral."""

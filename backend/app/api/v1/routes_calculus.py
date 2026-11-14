@@ -5,11 +5,13 @@
 # Consultar el archivo LICENSE en la raíz del repositorio.
 
 """
-Endpoints del módulo de cálculo diferencial.
+Endpoints del módulo de cálculo.
 
 Implementa:
 - POST /api/v1/calculus/differentiate
 - POST /api/v1/calculus/limit
+- POST /api/v1/calculus/integrate
+- POST /api/v1/calculus/definite_integral
 
 Conforme a ME-009 secciones 6.3 y 8.
 """
@@ -21,11 +23,17 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from app.engines.calculus.definite_integral import definite_integral_expression
 from app.engines.calculus.differentiate import differentiate_expression
+from app.engines.calculus.integrate import integrate_expression
 from app.engines.calculus.limit import limit_expression
 from app.schemas.calculus import (
+    DefiniteIntegralRequest,
+    DefiniteIntegralResponse,
     DifferentiateRequest,
     DifferentiateResponse,
+    IntegrateRequest,
+    IntegrateResponse,
     LimitRequest,
     LimitResponse,
 )
@@ -95,5 +103,64 @@ async def limit_endpoint(request: LimitRequest) -> dict[str, Any]:
         variable=request.variable,
         point=request.point,
         direction=request.direction,
+    )
+    return build_success(data, trace_id=trace_id)
+
+
+@router.post(
+    "/integrate",
+    response_model=IntegrateResponse,
+    summary="Calcula una integral indefinida",
+    description=(
+        "Calcula la integral indefinida de una expresión. "
+        "Conforme a ME-009 sección 6.3."
+    ),
+)
+async def integrate_endpoint(request: IntegrateRequest) -> dict[str, Any]:
+    """
+    Calcula una integral indefinida.
+
+    Args:
+        request: Solicitud con la expresión y la variable.
+
+    Returns:
+        Respuesta con el resultado y la verificación.
+    """
+    trace_id = str(uuid.uuid4())
+    data = integrate_expression(
+        request.expression,
+        variable=request.variable,
+    )
+    return build_success(data, trace_id=trace_id)
+
+
+@router.post(
+    "/definite_integral",
+    response_model=DefiniteIntegralResponse,
+    summary="Calcula una integral definida",
+    description=(
+        "Calcula la integral definida de una expresión entre dos límites. "
+        "Soporta integrales impropias con límites infinitos. "
+        "Conforme a ME-009 sección 6.3."
+    ),
+)
+async def definite_integral_endpoint(
+    request: DefiniteIntegralRequest,
+) -> dict[str, Any]:
+    """
+    Calcula una integral definida.
+
+    Args:
+        request: Solicitud con la expresión, variable y límites.
+
+    Returns:
+        Respuesta con el resultado y la verificación.
+    """
+    trace_id = str(uuid.uuid4())
+    data = definite_integral_expression(
+        request.expression,
+        variable=request.variable,
+        lower=request.lower,
+        upper=request.upper,
     )
     return build_success(data, trace_id=trace_id)
