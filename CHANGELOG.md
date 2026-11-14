@@ -22,6 +22,41 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ---
 
+## [Módulo de Cálculo Integral v1.0.0] — 2026-11-13
+
+### Aprobado
+
+- Implementación completa del módulo de cálculo integral (ME-M03).
+- Motor `integrate` (integral indefinida) con verificación por derivación.
+- Motor `definite_integral` (integral definida) con verificación por primitiva.
+- Soporte de integrales impropias con límites infinitos (`oo`, `-oo`).
+- Soporte de intervalos con singularidades en los extremos.
+- 2 endpoints REST: `/calculus/integrate`, `/calculus/definite_integral`.
+- Ampliación de `schemas/calculus.py` con `IntegrateRequest`, `DefiniteIntegralRequest`, `IntegrateData`, `DefiniteIntegralData`.
+- 37 pruebas nuevas: 12 de `integrate`, 14 de `definite_integral`, 11 nuevas de API.
+- Cobertura del módulo: `integrate.py` (92.00%), `definite_integral.py` (86.96%), `routes_calculus.py` (100%), `schemas/calculus.py` (100%).
+
+### Estado
+
+- Módulo de cálculo integral funcional y verificado.
+- Versión: 1.0.0.
+- Fecha: 13 de noviembre de 2026.
+
+## [Tests v1.2.0] — 2026-11-13
+
+### Aprobado
+
+- Ampliación de la suite de pruebas con el módulo de cálculo integral.
+- 144 pruebas totales, todas exitosas (66 de álgebra + 43 de cálculo diferencial + 35 de cálculo integral).
+- Cobertura global: 93.92% (requisito de ME-011: ≥ 80%).
+- Cobertura por módulo: `router.py` (100%), `routes_algebra.py` (100%), `routes_calculus.py` (100%), `routes_health.py` (100%), `config.py` (100%), `errors.py` (95.52%), `expand.py` (88.46%), `factor.py` (91.67%), `simplify.py` (81.58%), `solve.py` (91.43%), `definite_integral.py` (86.96%), `differentiate.py` (91.43%), `integrate.py` (92.00%), `limit.py` (79.63%), `limits.py` (100%), `safe_parser.py` (95.45%), `main.py` (100%), `schemas/algebra.py` (100%), `schemas/calculus.py` (100%), `schemas/common.py` (100%).
+
+### Estado
+
+- Suite de pruebas de álgebra y cálculo completa.
+- Versión: 1.2.0.
+- Fecha: 13 de noviembre de 2026.
+
 ## [Módulo de Cálculo Diferencial v1.0.0] — 2026-11-13
 
 ### Aprobado
