@@ -22,6 +22,39 @@ Se utiliza versionado semántico (MAJOR.MINOR.PATCH) para los documentos y compo
 
 ---
 
+## [Módulo de Álgebra Lineal v1.0.0] — 2026-11-17
+
+### Aprobado
+
+- Implementación completa del módulo de álgebra lineal (ME-M06).
+- Motor `determinant` con verificación por método alternativo (Berkowitz vs. Bareiss).
+- Motor `inverse` con detección de matrices singulares y verificación por multiplicación.
+- Motor `solve_system` con clasificación de soluciones y verificación por sustitución.
+- 3 endpoints REST: `/linear_algebra/determinant`, `/linear_algebra/inverse`, `/linear_algebra/solve_system`.
+- Modelos Pydantic de request/response en `schemas/linear_algebra.py`.
+- 56 pruebas nuevas: 15 de `determinant`, 14 de `inverse`, 13 de `solve_system`, 14 de API.
+- Cobertura del módulo: `determinant.py` (92.86%), `inverse.py` (91.67%), `solve_system.py` (92.73%), `routes_linear_algebra.py` (100%), `schemas/linear_algebra.py` (100%).
+
+### Estado
+
+- Módulo de álgebra lineal funcional y verificado.
+- Versión: 1.0.0.
+- Fecha: 17 de noviembre de 2026.
+
+## [Tests v1.3.0] — 2026-11-17
+
+### Aprobado
+
+- Ampliación de la suite de pruebas con el módulo de álgebra lineal.
+- 200 pruebas totales, todas exitosas (66 de álgebra + 43 de cálculo diferencial + 35 de cálculo integral + 56 de álgebra lineal).
+- Cobertura global: 94.16% (requisito de ME-011: ≥ 80%).
+
+### Estado
+
+- Suite de pruebas completa para la Etapa A de ME-006.
+- Versión: 1.3.0.
+- Fecha: 17 de noviembre de 2026.
+
 ## [Módulo de Cálculo Integral v1.0.0] — 2026-11-13
 
 ### Aprobado
