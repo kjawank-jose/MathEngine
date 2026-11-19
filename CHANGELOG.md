@@ -1,3 +1,23 @@
+## [Pasos Reales en Integrales v1.0.0] — 2026-11-18
+
+### Aprobado
+
+- Implementación de pasos detallados en el motor de integrales (`integrate.py`).
+- Uso de `manualintegrate` y `integral_steps` de SymPy para generar el procedimiento paso a paso.
+- Traducción de las reglas de integración (potencia, suma, constante, sustitución, partes) a texto legible en español.
+- Verificación por derivación sigue funcionando correctamente.
+- Fallback automático a `sp.integrate` cuando `manualintegrate` no puede resolver la integral.
+
+### Pendiente
+
+- Deduplicación de pasos cuando `AlternativeRule` genera múltiples alternativas.
+
+### Estado
+
+- Motor de integrales con pasos reales funcional y verificado.
+- Versión: 1.0.0.
+- Fecha: 18 de noviembre de 2026.
+
 # BOXSTONE
 
 # CHANGELOG — MathEngine
