@@ -1,3 +1,27 @@
+## [Frontend + Pasos en Integrales v1.0.0] — 2026-11-18
+
+### Aprobado
+
+- Implementación completa del frontend con React + TypeScript + Vite.
+- 3 páginas funcionales: Álgebra, Cálculo, Álgebra Lineal.
+- Renderizado de LaTeX con KaTeX.
+- Componentes reutilizables: MathInput, MathRender, ResultPanel, StepList, VerificationBadge, ErrorAlert.
+- Cliente HTTP con manejo uniforme de errores (ME-009).
+- Implementación de pasos detallados en integrales usando `manualintegrate`.
+- 200 tests del backend siguen pasando.
+
+### Pendiente
+
+- Deduplicación de pasos en integrales (AlternativeRule).
+- Pasos reales para álgebra, cálculo diferencial y álgebra lineal.
+- Pruebas del frontend con Vitest.
+
+### Estado
+
+- Frontend funcional y usable.
+- Backend con pasos reales en integrales.
+- Fecha: 18 de noviembre de 2026.
+
 ## [Pasos Reales en Integrales v1.0.0] — 2026-11-18
 
 ### Aprobado
