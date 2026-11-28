@@ -12,7 +12,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import { MathInput } from "../components/MathInput";
+import { MathEditor } from "../components/MathEditor";
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
 import {
@@ -103,7 +103,6 @@ export function AlgebraPage() {
 
     const data = mutation.data;
 
-    // Si es una ecuación resuelta, ajustamos el formato para ResultPanel
     if (operation === "solve" && "solutions_latex" in data) {
       return (
         <ResultPanel
@@ -117,7 +116,6 @@ export function AlgebraPage() {
       );
     }
 
-    // Para simplify, factor y expand
     if ("result_latex" in data) {
       return (
         <ResultPanel
@@ -157,9 +155,9 @@ export function AlgebraPage() {
         ))}
       </div>
 
-      {/* Formulario de entrada */}
+      {/* Formulario de entrada (MathEditor en lugar de MathInput) */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <MathInput
+        <MathEditor
           key={operation}
           label={`Expresión a ${currentOp.label.toLowerCase()}`}
           placeholder={currentOp.placeholder}
