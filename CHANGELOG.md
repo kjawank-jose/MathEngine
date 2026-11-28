@@ -1,3 +1,19 @@
+## [Integración de MathLive v1.0.0] — 2026-11-28
+
+### Aprobado
+
+- Integración exitosa de MathLive como editor visual de expresiones matemáticas.
+- Implementación del conversor de LaTeX a sintaxis compatible con `safe_parser` (`latex-to-python.ts`).
+- Corrección de la configuración del proxy en `vite.config.ts` (uso de `127.0.0.1`).
+- Corrección del componente `MathEditor.tsx` (importación del motor de MathLive y control del teclado virtual).
+- Flujo completo validado: Editor → Backend → Renderizado KaTeX con pasos y verificación.
+
+### Estado
+
+- Editor visual funcional en las páginas de Álgebra y Cálculo.
+- Versión: 1.0.0.
+- Fecha: 28 de noviembre de 2026.
+
 ## [Frontend + Pasos en Integrales v1.0.0] — 2026-11-18
 
 ### Aprobado
