@@ -39,6 +39,11 @@ from sympy import (
     Pow,
     Rational,
     Symbol,
+    Integral,      # <-- AÑADIR
+    Derivative,    # <-- AÑADIR
+    Limit,         # <-- AÑADIR
+    Sum,           # <-- AÑADIR
+    Product,       # <-- AÑADIR
     acos,
     acosh,
     acot,
@@ -151,6 +156,17 @@ _FUNCTIONS: dict[str, object] = {
     "ceil": ceiling,
     "factorial": factorial,
     "gamma": gamma,
+    # Operadores de cálculo
+    "Integral": Integral,
+    "integrate": Integral,
+    "Derivative": Derivative,
+    "diff": Derivative,
+    "Limit": Limit,
+    "limit": Limit,
+    "Sum": Sum,
+    "sum": Sum,
+    "Product": Product,
+    "product": Product,
 }
 
 # Funciones internas necesarias para que parse_expr pueda construir el Ã¡rbol.

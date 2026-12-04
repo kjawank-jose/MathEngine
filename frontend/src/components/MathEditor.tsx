@@ -69,6 +69,7 @@ export function MathEditor({
 
     console.log("LaTeX original:", latexValue);
     console.log("Python convertido:", python);
+
     onSubmit(python);
 
     onSubmit(python);
