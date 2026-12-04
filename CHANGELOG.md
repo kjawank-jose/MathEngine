@@ -1,3 +1,16 @@
+## [Pasos en Factorización v1.0.0] — 2026-12-04
+
+### Aprobado
+
+- Implementación de pasos detallados en el motor de factorización (`factor.py`).
+- Uso de `factor_list` de SymPy para extraer e identificar los factores individuales.
+- Generación de pasos en LaTeX mostrando la identificación de cada factor y su producto final.
+
+### Estado
+
+- Módulo de factorización con pasos reales funcional y verificado.
+- Fecha: 04 de diciembre de 2026.
+
 ## [Pasos en Derivadas v1.0.0] — 2026-12-04
 
 ### Aprobado
