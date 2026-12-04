@@ -5,15 +5,10 @@
 # Consultar el archivo LICENSE en la raíz del repositorio.
 
 """
-Módulo de derivación simbólica.
+Módulo de derivación simbólica con pasos detallados.
 
 Implementa la operación `differentiate` del módulo ME-M02 (Cálculo diferencial).
-
-Flujo:
-1. Parseo seguro de la expresión con safe_parser (ME-010 sección 4).
-2. Derivación con límite de tiempo con limits (ME-010 sección 7).
-3. Verificación del resultado por integración (ME-010 sección 8).
-4. Devolución del resultado estructurado conforme a ME-009.
+Utiliza un recorrido del árbol de expresión (AST) para generar el procedimiento paso a paso.
 
 Conforme a ME-M02, ME-009, ME-010 y ME-011.
 """
@@ -49,27 +44,7 @@ def differentiate_expression(
     order: int = 1,
 ) -> dict[str, Any]:
     """
-    Deriva una expresión simbólica.
-
-    Args:
-        expression: Expresión matemática introducida por el usuario.
-        variable: Variable de derivación. Por defecto `x`.
-        order: Orden de la derivada (1 = primera derivada). Por defecto 1.
-
-    Returns:
-        Diccionario con el resultado estructurado conforme a ME-009:
-        - input: expresión original.
-        - variable: variable de derivación.
-        - order: orden de la derivada.
-        - result: derivada como cadena.
-        - result_latex: derivada en LaTeX.
-        - exact: siempre True.
-        - steps: pasos de resolución.
-        - verification: método y resultado de verificación.
-
-    Raises:
-        InputError: Si la expresión, la variable o el orden no son válidos.
-        CalculationTimeoutError: Si el cálculo excede el tiempo (ME-010).
+    Deriva una expresión simbólica y muestra los pasos detallados.
     """
     # 1. Validar el orden de la derivada.
     if order < 1:
@@ -89,7 +64,7 @@ def differentiate_expression(
             operation=OPERATION_ID,
         )
 
-    # 2. Parseo seguro
+    # 2. Parseo seguro.
     tree = parse_expression(
         expression,
         variable=variable,
@@ -97,7 +72,7 @@ def differentiate_expression(
         operation=OPERATION_ID,
     )
 
-    # 3. Derivación con límite de tiempo
+    # 3. Derivación con límite de tiempo.
     symbol = sp.Symbol(variable)
     derivative = run_with_timeout(
         sp.diff,
@@ -109,7 +84,7 @@ def differentiate_expression(
         operation=OPERATION_ID,
     )
 
-    # 4. Verificación por integración
+    # 4. Verificación por integración (si es de primer orden).
     verification = _verify_by_integration(
         original=tree,
         derivative=derivative,
@@ -117,7 +92,9 @@ def differentiate_expression(
         order=order,
     )
 
-    # 5. Construcción del resultado
+    # 5. Construcción del resultado con pasos.
+    steps = _build_steps(tree, variable, order, derivative)
+
     return {
         "input": expression,
         "variable": variable,
@@ -125,9 +102,98 @@ def differentiate_expression(
         "result": str(derivative),
         "result_latex": sp.latex(derivative),
         "exact": True,
-        "steps": _build_steps(expression, variable, order, derivative),
+        "steps": steps,
         "verification": verification,
     }
+
+
+# ---------------------------------------------------------------------------
+# Generación de pasos (AST Traversal)
+# ---------------------------------------------------------------------------
+
+
+def _build_steps(
+    tree: sp.Expr, variable: str, order: int, derivative: sp.Expr
+) -> list[dict[str, Any]]:
+    """
+    Genera los pasos de resolución recorriendo el árbol de expresión.
+    """
+    if order > 1:
+        return [
+            {
+                "index": 1,
+                "description": f"Calcular la derivada de orden {order} aplicando el proceso {order} veces.",
+                "expression": sp.latex(derivative),
+            }
+        ]
+
+    steps_data: list[dict[str, str]] = []
+    var = sp.Symbol(variable)
+
+    def traverse(node: sp.Expr) -> None:
+        if not node.has(var):
+            return
+
+        if isinstance(node, sp.Add):
+            steps_data.append({
+                "description": "Aplicar la regla de la suma: derivar cada término de la expresión.",
+                "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
+            })
+            for arg in node.args:
+                traverse(arg)
+
+        elif isinstance(node, sp.Mul):
+            consts = [arg for arg in node.args if not arg.has(var)]
+            vars_ = [arg for arg in node.args if arg.has(var)]
+            if consts:
+                steps_data.append({
+                    "description": "Aplicar la regla del múltiplo constante: extraer la constante.",
+                    "expression": f"{sp.latex(sp.Mul(*consts))} \\cdot \\frac{{d}}{{d{variable}}} \\left( {sp.latex(sp.Mul(*vars_))} \\right)"
+                })
+            else:
+                steps_data.append({
+                    "description": "Aplicar la regla del producto para derivar el producto de funciones.",
+                    "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
+                })
+            for arg in node.args:
+                traverse(arg)
+
+        elif isinstance(node, sp.Pow):
+            base, exp = node.args
+            if base.has(var) and not exp.has(var):
+                steps_data.append({
+                    "description": f"Aplicar la regla de la potencia a {sp.latex(base)}.",
+                    "expression": f"{sp.latex(exp)} \\cdot {sp.latex(base)}^{{{sp.latex(exp-1)}}}"
+                })
+                traverse(base)
+            elif exp.has(var):
+                steps_data.append({
+                    "description": f"Aplicar la regla de la cadena y exponencial a {sp.latex(node)}.",
+                    "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
+                })
+                traverse(base)
+                traverse(exp)
+
+        elif isinstance(node, sp.Function):
+            steps_data.append({
+                "description": f"Derivar la función {sp.latex(node)} aplicando su regla correspondiente.",
+                "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
+            })
+            for arg in node.args:
+                traverse(arg)
+
+    traverse(tree)
+
+    if not steps_data:
+        steps_data.append({
+            "description": "Aplicar las reglas básicas de derivación.",
+            "expression": sp.latex(derivative)
+        })
+
+    return [
+        {"index": i, "description": s["description"], "expression": s["expression"]}
+        for i, s in enumerate(steps_data, start=1)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -141,36 +207,15 @@ def _verify_by_integration(
     symbol: sp.Symbol,
     order: int,
 ) -> dict[str, Any]:
-    """
-    Verifica el resultado integrando la derivada y comparando con el original.
-
-    Para una derivada de orden n, se integra n veces y se compara con la
-    expresión original (salvo constantes de integración).
-
-    Args:
-        original: Expresión original.
-        derivative: Derivada calculada.
-        symbol: Variable de derivación.
-        order: Orden de la derivada.
-
-    Returns:
-        Diccionario con el método de verificación y su resultado.
-    """
+    """Verifica el resultado integrando la derivada."""
     try:
         integrated = derivative
         for _ in range(order):
             integrated = sp.integrate(integrated, symbol)
 
-        # La integral de la derivada debe coincidir con la original salvo
-        # una constante. Comparamos las derivadas de ambas para eliminar
-        # la ambigüedad de la constante de integración.
         difference = sp.simplify(original - integrated)
         if sp.simplify(sp.diff(difference, symbol)) == 0:
-            return {
-                "method": "integrate",
-                "passed": True,
-                "details": None,
-            }
+            return {"method": "integrate", "passed": True, "details": None}
         return {
             "method": "integrate",
             "passed": False,
@@ -182,35 +227,3 @@ def _verify_by_integration(
             "passed": False,
             "details": f"No fue posible verificar: {exc}",
         }
-
-
-# ---------------------------------------------------------------------------
-# Construcción de pasos
-# ---------------------------------------------------------------------------
-
-
-def _build_steps(
-    expression: str,
-    variable: str,
-    order: int,
-    derivative: sp.Expr,
-) -> list[dict[str, Any]]:
-    """Construye la lista de pasos de resolución."""
-    if order == 1:
-        description = (
-            f"Derivar la expresión respecto de '{variable}' "
-            "usando reglas de derivación."
-        )
-    else:
-        description = (
-            f"Derivar la expresión {order} veces respecto de '{variable}' "
-            "usando reglas de derivación."
-        )
-
-    return [
-        {
-            "index": 1,
-            "description": description,
-            "expression": str(derivative),
-        }
-    ]
