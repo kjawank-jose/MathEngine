@@ -79,7 +79,12 @@ from sympy import (
     tanh,
     zoo,
 )
-from sympy.parsing.sympy_parser import convert_xor, parse_expr, standard_transformations
+from sympy.parsing.sympy_parser import (
+    convert_xor,
+    implicit_multiplication_application,
+    parse_expr,
+    standard_transformations,
+)
 
 from app.core.config import settings
 from app.core.errors import InputError
@@ -260,7 +265,16 @@ def parse_expression(
     # Capa 2: parseo controlado
     # ------------------------------------------------------------------
     local_dict = _build_local_dict(variable)
-    tree = _parse(expression, local_dict, module, operation)
+    tree = parse_expr(
+        expression,
+        local_dict=local_dict,
+        global_dict={},
+        transformations=standard_transformations + (
+            convert_xor,
+            implicit_multiplication_application,
+        ),
+        evaluate=False,
+    )
 
     # ------------------------------------------------------------------
     # Capa 3: verificaciÃ³n del Ã¡rbol
