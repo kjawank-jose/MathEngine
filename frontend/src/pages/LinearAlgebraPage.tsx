@@ -4,30 +4,13 @@
 // Este archivo forma parte de MathEngine y se distribuye bajo la licencia propietaria del proyecto.
 // Consultar el archivo LICENSE en la raíz del repositorio.
 
-/**
- * Página de álgebra lineal con las 3 operaciones: determinant, inverse, solve_system.
- * Conforme a ME-009 sección 6.4.
- */
-
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
-import {
-  determinantMatrix,
-  inverseMatrix,
-  solveLinearSystem,
-} from "../api/linear_algebra";
-import type {
-  DeterminantData,
-  InverseData,
-  SolveSystemData,
-} from "../types/api";
-
-// ---------------------------------------------------------------------------
-// Tipos y configuración
-// ---------------------------------------------------------------------------
+import { determinantMatrix, inverseMatrix, solveLinearSystem } from "../api/linear_algebra";
+import type { DeterminantData, InverseData, SolveSystemData } from "../types/api";
 
 type Operation = "determinant" | "inverse" | "solve_system";
 type ResultData = DeterminantData | InverseData | SolveSystemData;
@@ -61,17 +44,22 @@ const OPERATIONS: OperationConfig[] = [
 // ---------------------------------------------------------------------------
 
 function parseMatrix(text: string): (number | string)[][] {
+  // Divide por saltos de línea, punto y coma o barra inclinada
   const lines = text
-    .split("\n")
+    .split(/[\n;\/]+/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 
   return lines.map((line) => {
-    return line.split(/[,\s]+/).map((cell) => {
-      const trimmed = cell.trim();
-      const num = Number(trimmed);
-      return Number.isNaN(num) ? trimmed : num;
-    });
+    return line
+      .split(/[,\s]+/)
+      .map((cell) => {
+        const trimmed = cell.trim();
+        if (!trimmed) return null;
+        const num = Number(trimmed);
+        return Number.isNaN(num) ? trimmed : num;
+      })
+      .filter((cell) => cell !== null) as (number | string)[];
   });
 }
 
@@ -96,7 +84,6 @@ export function LinearAlgebraPage() {
         return inverseMatrix({ matrix });
       }
 
-      // solve_system
       const equations = equationsText
         .split("\n")
         .map((eq) => eq.trim())
@@ -131,8 +118,8 @@ export function LinearAlgebraPage() {
             spellCheck={false}
           />
           <p className="text-xs text-gray-500 mt-1">
-            Ejemplo: <code>1, 2</code> en una línea y <code>3, 4</code> en la
-            siguiente.
+            Puedes usar saltos de línea (Enter), barras (/) o punto y coma (;) para separar las
+            filas. Ejemplo: <code>1, 2 / 3, 4</code> o <code>1, 2</code> (Enter) <code>3, 4</code>.
           </p>
         </div>
       );
@@ -213,7 +200,6 @@ export function LinearAlgebraPage() {
 
   return (
     <div className="space-y-6">
-      {/* Selector de operación */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {OPERATIONS.map((op) => (
           <button
@@ -234,7 +220,6 @@ export function LinearAlgebraPage() {
         ))}
       </div>
 
-      {/* Formulario */}
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-lg border border-gray-200 p-6 space-y-4"
@@ -251,15 +236,8 @@ export function LinearAlgebraPage() {
         </button>
       </form>
 
-      {/* Error */}
-      {mutation.isError && (
-        <ErrorAlert
-          error={mutation.error}
-          onClose={() => mutation.reset()}
-        />
-      )}
+      {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}
 
-      {/* Resultado */}
       {renderResult()}
     </div>
   );

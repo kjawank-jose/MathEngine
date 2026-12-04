@@ -6,11 +6,6 @@
 
 """
 Módulo de derivación simbólica con pasos detallados.
-
-Implementa la operación `differentiate` del módulo ME-M02 (Cálculo diferencial).
-Utiliza un recorrido del árbol de expresión (AST) para generar el procedimiento paso a paso.
-
-Conforme a ME-M02, ME-009, ME-010 y ME-011.
 """
 
 from __future__ import annotations
@@ -23,18 +18,9 @@ from app.core.errors import InputError
 from app.engines.common.limits import run_with_timeout
 from app.engines.common.safe_parser import parse_expression
 
-# ---------------------------------------------------------------------------
-# Constantes del módulo
-# ---------------------------------------------------------------------------
-
 MODULE_ID = "calculus"
 OPERATION_ID = "differentiate"
 MAX_ORDER = 10
-
-
-# ---------------------------------------------------------------------------
-# Función pública
-# ---------------------------------------------------------------------------
 
 
 def differentiate_expression(
@@ -43,10 +29,7 @@ def differentiate_expression(
     variable: str = "x",
     order: int = 1,
 ) -> dict[str, Any]:
-    """
-    Deriva una expresión simbólica y muestra los pasos detallados.
-    """
-    # 1. Validar el orden de la derivada.
+    """Deriva una expresión simbólica y muestra los pasos detallados."""
     if order < 1:
         raise InputError(
             code="E-ENT-04",
@@ -64,7 +47,6 @@ def differentiate_expression(
             operation=OPERATION_ID,
         )
 
-    # 2. Parseo seguro.
     tree = parse_expression(
         expression,
         variable=variable,
@@ -72,7 +54,6 @@ def differentiate_expression(
         operation=OPERATION_ID,
     )
 
-    # 3. Derivación con límite de tiempo.
     symbol = sp.Symbol(variable)
     derivative = run_with_timeout(
         sp.diff,
@@ -84,7 +65,6 @@ def differentiate_expression(
         operation=OPERATION_ID,
     )
 
-    # 4. Verificación por integración (si es de primer orden).
     verification = _verify_by_integration(
         original=tree,
         derivative=derivative,
@@ -92,7 +72,6 @@ def differentiate_expression(
         order=order,
     )
 
-    # 5. Construcción del resultado con pasos.
     steps = _build_steps(tree, variable, order, derivative)
 
     return {
@@ -107,17 +86,10 @@ def differentiate_expression(
     }
 
 
-# ---------------------------------------------------------------------------
-# Generación de pasos (AST Traversal)
-# ---------------------------------------------------------------------------
-
-
 def _build_steps(
     tree: sp.Expr, variable: str, order: int, derivative: sp.Expr
 ) -> list[dict[str, Any]]:
-    """
-    Genera los pasos de resolución recorriendo el árbol de expresión.
-    """
+    """Genera los pasos de resolución recorriendo el árbol de expresión."""
     if order > 1:
         return [
             {
@@ -162,13 +134,13 @@ def _build_steps(
             base, exp = node.args
             if base.has(var) and not exp.has(var):
                 steps_data.append({
-                    "description": f"Aplicar la regla de la potencia a {sp.latex(base)}.",
+                    "description": f"Aplicar la regla de la potencia a {str(base)}.",
                     "expression": f"{sp.latex(exp)} \\cdot {sp.latex(base)}^{{{sp.latex(exp-1)}}}"
                 })
                 traverse(base)
             elif exp.has(var):
                 steps_data.append({
-                    "description": f"Aplicar la regla de la cadena y exponencial a {sp.latex(node)}.",
+                    "description": f"Aplicar la regla de la cadena y exponencial a {str(node)}.",
                     "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
                 })
                 traverse(base)
@@ -176,7 +148,7 @@ def _build_steps(
 
         elif isinstance(node, sp.Function):
             steps_data.append({
-                "description": f"Derivar la función {sp.latex(node)} aplicando su regla correspondiente.",
+                "description": f"Derivar la función {str(node)} aplicando su regla correspondiente.",
                 "expression": f"\\frac{{d}}{{d{variable}}} \\left( {sp.latex(node)} \\right)"
             })
             for arg in node.args:
@@ -194,11 +166,6 @@ def _build_steps(
         {"index": i, "description": s["description"], "expression": s["expression"]}
         for i, s in enumerate(steps_data, start=1)
     ]
-
-
-# ---------------------------------------------------------------------------
-# Verificación (ME-010 sección 8)
-# ---------------------------------------------------------------------------
 
 
 def _verify_by_integration(
