@@ -1,3 +1,17 @@
+## [Pasos en Sistemas de Ecuaciones v1.0.0] — 2026-12-04
+
+### Aprobado
+
+- Implementación de pasos detallados para resolver sistemas de ecuaciones (`solve_system.py`).
+- Algoritmo propio de eliminación de Gauss-Jordan que muestra cada operación elemental de fila.
+- Formateo de matrices aumentadas con línea divisoria en LaTeX.
+- Corrección del conversor de LaTeX para permitir signos iguales y multiplicaciones implícitas.
+
+### Estado
+
+- Todos los módulos principales (Álgebra, Cálculo, Álgebra Lineal) cuentan con pasos reales.
+- Fecha: 04 de diciembre de 2026.
+
 ## [Pasos en Ecuaciones v1.0.0] — 2026-12-04
 
 ### Aprobado
