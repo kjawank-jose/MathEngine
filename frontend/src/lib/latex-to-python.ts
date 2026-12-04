@@ -14,26 +14,15 @@ export function latexToPython(latex: string): ConversionResult {
   let result = latex;
   const unsupported: string[] = [];
 
-  // ---------------------------------------------------------
   // 1. ELIMINAR COMANDOS ESPECÍFICOS DE MATHLIVE
-  // ---------------------------------------------------------
-  // Eliminar subíndices y superíndices de la integral (ej. \int_{0}^{1})
   result = result.replace(/_\{[^}]*\}\^\{[^}]*\}/g, "");
-
-  // Eliminar símbolos de integral: \int, \iint, \iiint
   result = result.replace(/\\i{1,3}int/g, "");
-
-  // Eliminar la "d" del diferencial con formato MathLive: \mathrm{d}x, \mathrm{d}t, d x
   result = result.replace(/\\mathrm\{d\}\s*[a-zA-Z\\]+/g, "");
-  result = result.replace(/\bd\s*[a-zA-Z\\]+/g, ""); // Elimina "dx" o "dt" al final
-
-  // Eliminar límites: \lim_{x \to a}
+  result = result.replace(/\bd\s*[a-zA-Z\\]+/g, "");
   result = result.replace(/\\lim_\{[^}]*\}/g, "");
   result = result.replace(/\\to/g, "");
 
-  // ---------------------------------------------------------
   // 2. REEMPLAZOS BÁSICOS (Trigonometría, constantes, etc.)
-  // ---------------------------------------------------------
   const LATEX_REPLACEMENTS: Array<[RegExp, string]> = [
     [/\\left/g, ""],
     [/\\right/g, ""],
@@ -63,6 +52,8 @@ export function latexToPython(latex: string): ConversionResult {
     [/\\times/g, "*"],
     [/\\div/g, "/"],
     [/\\cdot/g, "*"],
+    [/\\text\{=\}/g, " = "], // <-- Permitir el signo igual de MathLive
+    [/\\mathrm\{=\}/g, " = "],
     [/\\{/g, "("],
     [/\\}/g, ")"],
     [/\\\\/g, ""],
@@ -72,9 +63,7 @@ export function latexToPython(latex: string): ConversionResult {
     result = result.replace(pattern, replacement);
   }
 
-  // ---------------------------------------------------------
   // 3. LIMPIEZA DE FRACCIONES Y EXPONENTES
-  // ---------------------------------------------------------
   result = convertFractions(result);
   result = result.replace(/\^\{([^}]+)\}/g, "^($1)");
   result = result.replace(/\^{(\w)}/g, "^$1");
@@ -82,12 +71,8 @@ export function latexToPython(latex: string): ConversionResult {
   result = result.replace(/sqrt\{(\w)\}/g, "sqrt($1)");
   result = result.replace(/\{([^}]+)\}/g, "($1)");
 
-  // ---------------------------------------------------------
-  // 4. LIMPIEZA FINAL ESTRICTA
-  // ---------------------------------------------------------
-  // safe_parser solo permite letras, números y + - * / ( ) ^ .
-  // Esto elimina cualquier residuo de \ o llaves que haya quedado.
-  result = result.replace(/[^0-9a-zA-Z\s\+\-\*/\(\)\^\.]/g, "");
+  // 4. LIMPIEZA FINAL ESTRICTA (pero permitiendo el signo =)
+  result = result.replace(/[^0-9a-zA-Z\s\+\-\*/\(\)\^\.\=]/g, ""); // <-- Añadido \=
   result = result.replace(/\s+/g, " ").trim();
 
   let warning: string | null = null;

@@ -5,16 +5,11 @@
 # Consultar el archivo LICENSE en la raíz del repositorio.
 
 """
-Módulo de resolución de ecuaciones algebraicas.
+Módulo de resolución de ecuaciones algebraicas con pasos detallados.
 
 Implementa la operación `solve` del módulo ME-M01 (Álgebra).
-
-Flujo:
-1. Parseo seguro de la ecuación con safe_parser (ME-010 sección 4).
-2. Resolución con límite de tiempo con limits (ME-010 sección 7).
-3. Clasificación del tipo de solución (única, múltiple, sin solución).
-4. Verificación por sustitución (ME-010 sección 8).
-5. Devolución del resultado estructurado conforme a ME-009.
+Analiza el grado del polinomio para generar un procedimiento adaptado
+(despeje lineal, fórmula cuadrática o método general).
 
 Conforme a ME-M01, ME-009, ME-010 y ME-011.
 """
@@ -25,7 +20,7 @@ from typing import Any
 
 import sympy as sp
 
-from app.core.errors import NoSolutionError
+from app.core.errors import InputError, NoSolutionError
 from app.engines.common.limits import run_with_timeout
 from app.engines.common.safe_parser import parse_expression
 
@@ -48,33 +43,9 @@ def solve_equation(
     variable: str = "x",
 ) -> dict[str, Any]:
     """
-    Resuelve una ecuación algebraica.
-
-    Args:
-        equation: Ecuación matemática introducida por el usuario.
-            Debe contener el signo `=` (por ejemplo, `x^2 - 5*x + 6 = 0`).
-        variable: Variable a despejar. Por defecto `x`.
-
-    Returns:
-        Diccionario con el resultado estructurado conforme a ME-009:
-        - input: ecuación original.
-        - variable: variable despejada.
-        - solutions: lista de soluciones como cadenas.
-        - solutions_latex: lista de soluciones en LaTeX.
-        - solution_type: "unique", "multiple" o "none".
-        - exact: True.
-        - steps: pasos de resolución.
-        - verification: método y resultado de verificación.
-
-    Raises:
-        InputError: Si la ecuación no es válida (ME-010).
-        NoSolutionError: Si no se encuentra solución (E-CAL-03).
-        CalculationTimeoutError: Si el cálculo excede el tiempo (ME-010).
+    Resuelve una ecuación algebraica y muestra los pasos.
     """
-    # 1. Validar que la ecuación tenga el signo "=".
     if "=" not in equation:
-        from app.core.errors import InputError
-
         raise InputError(
             code="E-ENT-04",
             message="La ecuación debe contener el signo igual (=).",
@@ -83,7 +54,6 @@ def solve_equation(
             operation=OPERATION_ID,
         )
 
-    # 2. Separar los lados de la ecuación.
     left_str, right_str = equation.split("=", 1)
     left = parse_expression(
         left_str.strip(),
@@ -98,11 +68,10 @@ def solve_equation(
         operation=OPERATION_ID,
     )
 
-    # 3. Construir la ecuación como expresión (lado izquierdo - lado derecho).
     expr = left - right
-
-    # 4. Resolver con límite de tiempo.
     symbol = sp.Symbol(variable)
+
+    # Resolver
     raw_solutions = run_with_timeout(
         sp.solve,
         expr,
@@ -112,7 +81,6 @@ def solve_equation(
         operation=OPERATION_ID,
     )
 
-    # 5. Clasificar el resultado.
     solutions_list = list(raw_solutions) if raw_solutions else []
     if not solutions_list:
         raise NoSolutionError(
@@ -121,13 +89,12 @@ def solve_equation(
             operation=OPERATION_ID,
         )
 
-    # 6. Clasificar tipo de solución.
     solution_type = "unique" if len(solutions_list) == 1 else "multiple"
-
-    # 7. Verificación por sustitución.
     verification = _verify_solutions(expr, symbol, solutions_list)
 
-    # 8. Construcción del resultado.
+    # Generar pasos
+    steps = _build_steps(expr, symbol, variable, solutions_list)
+
     return {
         "input": equation,
         "variable": variable,
@@ -135,9 +102,101 @@ def solve_equation(
         "solutions_latex": [sp.latex(sol) for sol in solutions_list],
         "solution_type": solution_type,
         "exact": True,
-        "steps": _build_steps(equation, variable, solutions_list),
+        "steps": steps,
         "verification": verification,
     }
+
+
+# ---------------------------------------------------------------------------
+# Generación de pasos
+# ---------------------------------------------------------------------------
+
+
+def _build_steps(
+    expr: sp.Expr,
+    symbol: sp.Symbol,
+    variable: str,
+    solutions: list[sp.Expr],
+) -> list[dict[str, Any]]:
+    """Genera los pasos de resolución según el grado de la ecuación."""
+    steps: list[dict[str, Any]] = []
+
+    # Paso 1: Forma estándar (igualar a cero)
+    steps.append({
+        "index": len(steps) + 1,
+        "description": "Reescribir la ecuación igualando todos los términos a cero.",
+        "expression": f"{sp.latex(expr)} = 0"
+    })
+
+    # Intentar identificar el grado del polinomio
+    try:
+        poly = sp.Poly(expr, symbol)
+        degree = poly.degree()
+
+        if degree == 1:
+            # Ecuación lineal: ax + b = 0
+            a, b = poly.all_coeffs()
+            steps.append({
+                "index": len(steps) + 1,
+                "description": "Identificar la ecuación como lineal de la forma $ax + b = 0$.",
+                "expression": f"{sp.latex(a)}{variable} + {sp.latex(b)} = 0"
+            })
+            steps.append({
+                "index": len(steps) + 1,
+                "description": "Despejar el término con la variable pasando la constante al otro lado.",
+                "expression": f"{sp.latex(a)}{variable} = {sp.latex(-b)}"
+            })
+            steps.append({
+                "index": len(steps) + 1,
+                "description": f"Dividir ambos lados entre {sp.latex(a)} para obtener la solución.",
+                "expression": f"{variable} = {sp.latex(-b/a)}"
+            })
+
+        elif degree == 2:
+            # Ecuación cuadrática: ax^2 + bx + c = 0
+            a, b, c = poly.all_coeffs()
+            steps.append({
+                "index": len(steps) + 1,
+                "description": "Identificar los coeficientes de la ecuación cuadrática.",
+                "expression": f"a = {sp.latex(a)}, \\quad b = {sp.latex(b)}, \\quad c = {sp.latex(c)}"
+            })
+            delta = b**2 - 4*a*c
+            steps.append({
+                "index": len(steps) + 1,
+                "description": "Calcular el discriminante (b^2 - 4ac).",
+                "expression": f"\\Delta = ({sp.latex(b)})^2 - 4({sp.latex(a)})({sp.latex(c)}) = {sp.latex(delta)}"
+            })
+            steps.append({
+                "index": len(steps) + 1,
+                "description": "Aplicar la fórmula general cuadrática.",
+                "expression": f"{variable} = \\frac{{-({sp.latex(b)}) \\pm \\sqrt{{{sp.latex(delta)}}}}}{{2({sp.latex(a)})}}"
+            })
+
+        else:
+            # Grado superior o no polinómico
+            steps.append({
+                "index": len(steps) + 1,
+                "description": f"Resolver la ecuación de grado {degree} utilizando factorización o métodos algebraicos.",
+                "expression": f"{sp.latex(expr)} = 0"
+            })
+
+    except Exception:
+        # Fallback si no es un polinomio estándar (ej. trigonométrico, exponencial)
+        steps.append({
+            "index": len(steps) + 1,
+            "description": "Resolver la ecuación utilizando métodos de álgebra simbólica.",
+            "expression": f"{sp.latex(expr)} = 0"
+        })
+
+    # Paso final: mostrar las soluciones
+    sol_latex = ", ".join([f"{variable} = {sp.latex(s)}" for s in solutions])
+    steps.append({
+        "index": len(steps) + 1,
+        "description": "Obtener las soluciones finales de la ecuación.",
+        "expression": sol_latex
+    })
+
+    return steps
 
 
 # ---------------------------------------------------------------------------
@@ -150,17 +209,7 @@ def _verify_solutions(
     symbol: sp.Symbol,
     solutions: list[sp.Expr],
 ) -> dict[str, Any]:
-    """
-    Verifica las soluciones sustituyéndolas en la ecuación original.
-
-    Args:
-        expr: Expresión a la que se iguala a cero.
-        symbol: Variable de la ecuación.
-        solutions: Lista de soluciones a verificar.
-
-    Returns:
-        Diccionario con el método de verificación y su resultado.
-    """
+    """Verifica las soluciones sustituyéndolas en la ecuación original."""
     try:
         for sol in solutions:
             value = sp.simplify(expr.subs(symbol, sol))
@@ -168,10 +217,7 @@ def _verify_solutions(
                 return {
                     "method": "substitution",
                     "passed": False,
-                    "details": (
-                        f"La solución {sol} no anula la ecuación "
-                        f"(resultado: {value})."
-                    ),
+                    "details": f"La solución {sol} no anula la ecuación (resultado: {value}).",
                 }
     except (ValueError, TypeError, ZeroDivisionError) as exc:
         return {
@@ -179,25 +225,4 @@ def _verify_solutions(
             "passed": False,
             "details": f"No fue posible verificar: {exc}",
         }
-
     return {"method": "substitution", "passed": True, "details": None}
-
-
-# ---------------------------------------------------------------------------
-# Construcción de pasos
-# ---------------------------------------------------------------------------
-
-
-def _build_steps(
-    equation: str,
-    variable: str,
-    solutions: list[sp.Expr],
-) -> list[dict[str, Any]]:
-    """Construye la lista de pasos de resolución."""
-    return [
-        {
-            "index": 1,
-            "description": f"Resolver la ecuación para la variable '{variable}'.",
-            "expression": str(solutions),
-        }
-    ]
