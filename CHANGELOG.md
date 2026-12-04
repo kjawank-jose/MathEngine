@@ -1,3 +1,17 @@
+## [Pasos en Ecuaciones v1.0.0] — 2026-12-04
+
+### Aprobado
+
+- Implementación de pasos detallados en el motor de resolución de ecuaciones (`solve.py`).
+- Detección del grado del polinomio para adaptar el procedimiento (lineal o cuadrático).
+- Generación de pasos con la fórmula general cuadrática y el cálculo del discriminante.
+- Corrección del conversor de LaTeX para permitir el signo igual (`=`).
+
+### Estado
+
+- Módulo de resolución de ecuaciones con pasos reales funcional y verificado.
+- Fecha: 04 de diciembre de 2026.
+
 ## [Pasos en Factorización v1.0.0] — 2026-12-04
 
 ### Aprobado
