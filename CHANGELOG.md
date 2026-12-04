@@ -1,3 +1,16 @@
+## [Conversor de LaTeX Avanzado v1.0.0] — 2026-12-04
+
+### Aprobado
+
+- Implementación de la limpieza de comandos MathLive (`\mathrm{d}`, `\int`, `\frac{d}{dx}`).
+- Conversión exitosa de notación visual (integrales) a sintaxis compatible con `safe_parser`.
+- Extracción automática del integrando e ignorado del diferencial (`dx`).
+
+### Estado
+
+- El editor visual MathLive permite calcular integrales y derivadas sin errores.
+- Fecha: 04 de diciembre de 2026.
+
 ## [Integración de MathLive v1.0.0] — 2026-11-28
 
 ### Aprobado
