@@ -5,15 +5,10 @@
 # Consultar el archivo LICENSE en la raíz del repositorio.
 
 """
-Módulo de factorización algebraica.
+Módulo de factorización algebraica con pasos detallados.
 
 Implementa la operación `factor` del módulo ME-M01 (Álgebra).
-
-Flujo:
-1. Parseo seguro de la expresión con safe_parser (ME-010 sección 4).
-2. Ejecución con límite de tiempo con limits (ME-010 sección 7).
-3. Verificación del resultado por expansión (ME-010 sección 8).
-4. Devolución del resultado estructurado conforme a ME-009.
+Utiliza `factor_list` de SymPy para extraer los factores y generar el procedimiento.
 
 Conforme a ME-M01, ME-009, ME-010 y ME-011.
 """
@@ -46,18 +41,7 @@ def factor_expression(
     variable: str | None = None,
 ) -> dict[str, Any]:
     """
-    Factoriza una expresión algebraica.
-
-    Args:
-        expression: Expresión matemática introducida por el usuario.
-        variable: Variable principal (opcional).
-
-    Returns:
-        Diccionario con el resultado estructurado conforme a ME-009.
-
-    Raises:
-        InputError: Si la expresión no es válida (ME-010).
-        CalculationTimeoutError: Si el cálculo excede el tiempo (ME-010).
+    Factoriza una expresión algebraica y muestra los pasos.
     """
     # 1. Parseo seguro
     tree = parse_expression(
@@ -79,15 +63,74 @@ def factor_expression(
     # 3. Verificación por expansión
     verification = _verify_by_expansion(tree, factored)
 
-    # 4. Construcción del resultado
+    # 4. Generación de pasos
+    steps = _build_steps(tree, factored, variable)
+
     return {
         "input": expression,
         "result": str(factored),
         "result_latex": sp.latex(factored),
         "exact": True,
-        "steps": _build_steps(tree, factored),
+        "steps": steps,
         "verification": verification,
     }
+
+
+# ---------------------------------------------------------------------------
+# Generación de pasos
+# ---------------------------------------------------------------------------
+
+
+def _build_steps(
+    original: sp.Expr,
+    factored: sp.Expr,
+    variable: str | None,
+) -> list[dict[str, Any]]:
+    """Genera los pasos de la factorización."""
+    if original == factored:
+        return []
+
+    steps: list[dict[str, Any]] = []
+    var = sp.Symbol(variable) if variable else list(original.free_symbols)[0] if original.free_symbols else sp.Symbol("x")
+
+    try:
+        # factor_list devuelve (constante, [(factor_1, exponente_1), (factor_2, exponente_2)...])
+        const, factors = sp.factor_list(original, var)
+    except Exception:
+        return [{"index": 1, "description": "Factorizar la expresión.", "expression": sp.latex(factored)}]
+
+    # Paso 1: Factor común (si la constante no es 1 o hay término común)
+    if const != 1:
+        steps.append({
+            "index": len(steps) + 1,
+            "description": f"Extraer el factor constante {const}.",
+            "expression": f"{const} \\cdot \\left( \\text{{...}} \\right)"
+        })
+
+    # Paso 2: Identificar los factores
+    for i, (factor, exp) in enumerate(factors):
+        if exp == 1:
+            steps.append({
+                "index": len(steps) + 1,
+                "description": f"Identificar el factor {sp.latex(factor)}.",
+                "expression": sp.latex(factor)
+            })
+        else:
+            steps.append({
+                "index": len(steps) + 1,
+                "description": f"Identificar el factor {sp.latex(factor)} elevado a la {exp}.",
+                "expression": f"\\left( {sp.latex(factor)} \\right)^{{{exp}}}"
+            })
+
+    # Paso 3: Unir los factores
+    if steps:
+        steps.append({
+            "index": len(steps) + 1,
+            "description": "Multiplicar los factores encontrados para obtener el resultado final.",
+            "expression": sp.latex(factored)
+        })
+
+    return steps
 
 
 # ---------------------------------------------------------------------------
@@ -96,16 +139,7 @@ def factor_expression(
 
 
 def _verify_by_expansion(original: sp.Expr, factored: sp.Expr) -> dict[str, Any]:
-    """
-    Verifica el resultado expandiendo la factorización y comparando.
-
-    Args:
-        original: Expresión original.
-        factored: Expresión factorizada.
-
-    Returns:
-        Diccionario con el método de verificación y su resultado.
-    """
+    """Verifica el resultado expandiendo la factorización y comparando."""
     try:
         expanded = sp.expand(factored)
         difference = sp.simplify(original - expanded)
@@ -121,22 +155,3 @@ def _verify_by_expansion(original: sp.Expr, factored: sp.Expr) -> dict[str, Any]
             "passed": False,
             "details": f"No fue posible verificar: {exc}",
         }
-
-
-# ---------------------------------------------------------------------------
-# Construcción de pasos
-# ---------------------------------------------------------------------------
-
-
-def _build_steps(original: sp.Expr, factored: sp.Expr) -> list[dict[str, Any]]:
-    """Construye la lista de pasos de resolución."""
-    if sp.expand(factored) == factored:
-        return []
-
-    return [
-        {
-            "index": 1,
-            "description": "Factorizar la expresión usando reglas algebraicas.",
-            "expression": str(factored),
-        }
-    ]
