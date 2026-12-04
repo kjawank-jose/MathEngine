@@ -1,3 +1,16 @@
+## [Pasos en Derivadas v1.0.0] — 2026-12-04
+
+### Aprobado
+
+- Implementación de generación de pasos detallados en el motor de derivadas (`differentiate.py`).
+- Recorrido del árbol de expresiones (AST) para identificar reglas de derivación: suma, potencia y múltiplo constante.
+- Renderizado correcto de los pasos en LaTeX en la interfaz.
+
+### Estado
+
+- Módulo de cálculo diferencial con pasos reales funcional y verificado.
+- Fecha: 04 de diciembre de 2026.
+
 ## [Conversor de LaTeX Avanzado v1.0.0] — 2026-12-04
 
 ### Aprobado
