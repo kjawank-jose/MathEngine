@@ -188,4 +188,20 @@ export interface SolveSystemData {
   exact: boolean;
   steps: StepData[];
   verification: VerificationData;
+
+}
+
+// ... (tipos anteriores)
+
+export interface PlotData {
+  x: number[];
+  y: number[];
+}
+
+export interface PlotResponse {
+  ok: boolean;
+  data: PlotData;
+  error: null;
+  warnings: [];
+  trace_id: string;
 }

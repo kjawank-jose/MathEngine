@@ -39,6 +39,13 @@ from app.schemas.calculus import (
 )
 from app.schemas.common import build_success
 
+from app.engines.calculus.plot import generate_plot_data
+from app.schemas.calculus import (
+    # ... (mantén los que ya tienes)
+    PlotRequest,
+    PlotResponse,
+)
+
 # ---------------------------------------------------------------------------
 # Router
 # ---------------------------------------------------------------------------
@@ -164,3 +171,21 @@ async def definite_integral_endpoint(
         upper=request.upper,
     )
     return build_success(data, trace_id=trace_id)
+
+@router.post(
+    "/plot",
+    response_model=PlotResponse,
+    summary="Genera datos para graficar una expresión",
+    description="Calcula una serie de puntos (x, y) para graficar una función.",
+)
+async def plot_endpoint(request: PlotRequest) -> dict[str, Any]:
+    trace_id = str(uuid.uuid4())
+    data = generate_plot_data(
+        expression=request.expression,
+        variable=request.variable,
+        min_x=request.min_x,
+        max_x=request.max_x,
+    )
+    return build_success(data, trace_id=trace_id)
+
+

@@ -15,6 +15,7 @@ import type {
   LimitData,
   IntegrateData,
   DefiniteIntegralData,
+  PlotData,
 } from "../types/api";
 
 // ---------------------------------------------------------------------------
@@ -82,4 +83,19 @@ export function definiteIntegralExpression(
   request: DefiniteIntegralRequest,
 ): Promise<DefiniteIntegralData> {
   return post<DefiniteIntegralData>("/calculus/definite_integral", request);
+}
+
+// ... (funciones anteriores)
+
+export interface PlotRequest {
+  expression: string;
+  variable?: string;
+  min_x?: number;
+  max_x?: number;
+}
+
+export async function plotExpression(
+  request: PlotRequest,
+): Promise<PlotData> {
+  return post<PlotData>("/calculus/plot", request);
 }

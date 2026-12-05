@@ -282,3 +282,20 @@ class IntegrateResponse(SuccessResponse[IntegrateData]):
 
 class DefiniteIntegralResponse(SuccessResponse[DefiniteIntegralData]):
     """Respuesta del endpoint /calculus/definite_integral."""
+
+class PlotRequest(BaseModel):
+    """Solicitud del endpoint /calculus/plot."""
+    expression: str = Field(..., description="Expresión a graficar.", examples=["x^2"])
+    variable: str = Field(default="x", description="Variable independiente.", examples=["x"])
+    min_x: float = Field(default=-10.0, description="Límite inferior del eje X.")
+    max_x: float = Field(default=10.0, description="Límite superior del eje X.")
+
+
+class PlotData(BaseModel):
+    """Datos de la gráfica."""
+    x: list[float] = Field(..., description="Valores del eje X.")
+    y: list[float] = Field(..., description="Valores del eje Y.")
+
+
+class PlotResponse(SuccessResponse[PlotData]):
+    """Respuesta del endpoint /calculus/plot."""

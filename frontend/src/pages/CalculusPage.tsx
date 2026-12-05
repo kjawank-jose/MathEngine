@@ -4,45 +4,36 @@
 // Este archivo forma parte de MathEngine y se distribuye bajo la licencia propietaria del proyecto.
 // Consultar el archivo LICENSE en la raíz del repositorio.
 
-/**
- * Página de cálculo con las 4 operaciones: differentiate, limit, integrate, definite_integral.
- * Conforme a ME-009 sección 6.3.
- */
-
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { MathEditor } from "../components/MathEditor";
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
+import { GraphViewer } from "../components/GraphViewer";
 import {
   differentiateExpression,
   limitExpression,
   integrateExpression,
   definiteIntegralExpression,
+  plotExpression,
 } from "../api/calculus";
 import type {
   DifferentiateData,
   LimitData,
   IntegrateData,
   DefiniteIntegralData,
+  PlotData,
 } from "../types/api";
 
-// ---------------------------------------------------------------------------
-// Tipos y configuración
-// ---------------------------------------------------------------------------
-
 type Operation = "differentiate" | "limit" | "integrate" | "definite_integral";
-type ResultData =
-  | DifferentiateData
-  | LimitData
-  | IntegrateData
-  | DefiniteIntegralData;
+type ResultData = DifferentiateData | LimitData | IntegrateData | DefiniteIntegralData;
 
 interface OperationConfig {
   id: Operation;
   label: string;
   description: string;
+  placeholder: string;
 }
 
 const OPERATIONS: OperationConfig[] = [
@@ -50,43 +41,46 @@ const OPERATIONS: OperationConfig[] = [
     id: "differentiate",
     label: "Derivar",
     description: "Calcula la derivada de una expresión respecto de una variable.",
+    placeholder: "Ej. x^3 + 2*x",
   },
   {
     id: "limit",
     label: "Límite",
     description: "Calcula el límite de una expresión cuando la variable tiende a un punto.",
+    placeholder: "Ej. sin(x)/x",
   },
   {
     id: "integrate",
     label: "Integral indefinida",
     description: "Calcula la integral indefinida (antiderivada) de una expresión.",
+    placeholder: "Ej. x^2",
   },
   {
     id: "definite_integral",
     label: "Integral definida",
     description: "Calcula el área bajo la curva entre dos límites.",
+    placeholder: "Ej. x^2",
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Componente principal
-// ---------------------------------------------------------------------------
-
 export function CalculusPage() {
   const [operation, setOperation] = useState<Operation>("differentiate");
-  
-  // Campos adicionales (no se tocan con MathLive, son texto normal)
   const [point, setPoint] = useState("0");
   const [direction, setDirection] = useState<"+" | "-" | "+-">("+-");
   const [lower, setLower] = useState("0");
   const [upper, setUpper] = useState("1");
+  const [currentExpression, setCurrentExpression] = useState("");
 
-  // Mutación al backend
+  // Estado para la gráfica
+  const [plotData, setPlotData] = useState<PlotData | null>(null);
+
+  // Mutación para calcular
   const mutation = useMutation<ResultData, Error, string>({
     mutationFn: async (pythonExpression: string) => {
-      if (!pythonExpression.trim()) {
-        throw new Error("La expresión no puede estar vacía.");
-      }
+      setCurrentExpression(pythonExpression);
+      setPlotData(null); // Limpiar gráfica anterior
+
+      if (!pythonExpression.trim()) throw new Error("La expresión no puede estar vacía.");
 
       switch (operation) {
         case "differentiate":
@@ -96,48 +90,38 @@ export function CalculusPage() {
         case "integrate":
           return integrateExpression({ expression: pythonExpression });
         case "definite_integral":
-          return definiteIntegralExpression({
-            expression: pythonExpression,
-            lower,
-            upper,
-          });
+          return definiteIntegralExpression({ expression: pythonExpression, lower, upper });
       }
     },
   });
 
-  const currentOp = OPERATIONS.find((op) => op.id === operation)!;
+  // Mutación para graficar
+  const plotMutation = useMutation<PlotData, Error, void>({
+    mutationFn: () => plotExpression({ expression: currentExpression }),
+    onSuccess: (data) => setPlotData(data),
+  });
 
-  function handleEditorSubmit(pythonExpression: string) {
-    mutation.mutate(pythonExpression);
-  }
+  const currentOp = OPERATIONS.find((op) => op.id === operation)!;
 
   function renderExtraFields() {
     if (operation === "limit") {
       return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Punto (x → ?)
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Punto (x → ?)</label>
             <input
               type="text"
               value={point}
               onChange={(e) => setPoint(e.target.value)}
-              placeholder="Ej. 0, oo, -oo"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoComplete="off"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Dirección
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
             <select
               value={direction}
-              onChange={(e) =>
-                setDirection(e.target.value as "+" | "-" | "+-")
-              }
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              onChange={(e) => setDirection(e.target.value as any)}
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg"
             >
               <option value="+-">Bilateral (+-)</option>
               <option value="+">Por la derecha (+)</option>
@@ -147,40 +131,30 @@ export function CalculusPage() {
         </div>
       );
     }
-
     if (operation === "definite_integral") {
       return (
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Límite inferior
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Límite inferior</label>
             <input
               type="text"
               value={lower}
               onChange={(e) => setLower(e.target.value)}
-              placeholder="Ej. 0, -oo"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoComplete="off"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Límite superior
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Límite superior</label>
             <input
               type="text"
               value={upper}
               onChange={(e) => setUpper(e.target.value)}
-              placeholder="Ej. 1, oo"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoComplete="off"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             />
           </div>
         </div>
       );
     }
-
     return null;
   }
 
@@ -190,23 +164,38 @@ export function CalculusPage() {
 
     if ("result_latex" in data) {
       return (
-        <ResultPanel
-          title={`Resultado de ${currentOp.label.toLowerCase()}`}
-          input={data.input}
-          result_latex={data.result_latex}
-          exact={data.exact}
-          steps={data.steps}
-          verification={data.verification}
-        />
+        <div className="space-y-4">
+          <ResultPanel
+            title={`Resultado de ${currentOp.label.toLowerCase()}`}
+            input={data.input}
+            result_latex={data.result_latex}
+            exact={data.exact}
+            steps={data.steps}
+            verification={data.verification}
+          />
+
+          {/* Botón para graficar */}
+          <button
+            onClick={() => plotMutation.mutate()}
+            disabled={plotMutation.isPending}
+            className="w-full py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm flex justify-center items-center gap-2"
+          >
+            {plotMutation.isPending ? "Generando gráfica..." : "📈 Ver Gráfica de la Función"}
+          </button>
+
+          {plotMutation.isError && (
+            <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
+          )}
+
+          {plotData && <GraphViewer data={plotData} title={`Gráfica de ${currentExpression}`} />}
+        </div>
       );
     }
-
     return null;
   }
 
   return (
     <div className="space-y-6">
-      {/* Selector de operación */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         {OPERATIONS.map((op) => (
           <button
@@ -214,12 +203,9 @@ export function CalculusPage() {
             onClick={() => {
               setOperation(op.id);
               mutation.reset();
+              setPlotData(null);
             }}
-            className={`p-4 rounded-lg border text-left transition-colors ${
-              operation === op.id
-                ? "bg-blue-50 border-blue-300"
-                : "bg-white border-gray-200 hover:bg-gray-50"
-            }`}
+            className={`p-4 rounded-lg border text-left transition-colors ${operation === op.id ? "bg-blue-50 border-blue-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
           >
             <div className="font-semibold text-gray-800">{op.label}</div>
             <div className="text-xs text-gray-500 mt-1">{op.description}</div>
@@ -227,29 +213,19 @@ export function CalculusPage() {
         ))}
       </div>
 
-      {/* Editor Visual */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm">
         <MathEditor
           key={operation}
           label={`Expresión para ${currentOp.label.toLowerCase()}`}
-          placeholder="Escribe la expresión"
-          onSubmit={handleEditorSubmit}
+          placeholder={currentOp.placeholder}
+          onSubmit={(val) => mutation.mutate(val)}
           isLoading={mutation.isPending}
           buttonText="Calcular"
         />
-
         {renderExtraFields()}
       </div>
 
-      {/* Error */}
-      {mutation.isError && (
-        <ErrorAlert
-          error={mutation.error}
-          onClose={() => mutation.reset()}
-        />
-      )}
-
-      {/* Resultado */}
+      {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}
       {renderResult()}
     </div>
   );
