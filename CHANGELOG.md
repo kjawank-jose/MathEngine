@@ -1,3 +1,17 @@
+## [Graficación Interactiva v1.0.0] — 2026-12-05
+
+### Aprobado
+
+- Creación del endpoint `/calculus/plot` para generar puntos (x, y) con NumPy.
+- Implementación del componente `GraphViewer.tsx` usando Plotly.js.
+- Integración de la gráfica en la página de Cálculo con un botón interactivo.
+- Manejo de valores asintóticos e infinitos (NaN) para evitar errores visuales.
+
+### Estado
+
+- Gráficas interactivas funcionales y verificadas.
+- Fecha: 05 de diciembre de 2026.
+
 ## [Pasos en Sistemas de Ecuaciones v1.0.0] — 2026-12-04
 
 ### Aprobado
