@@ -9,16 +9,16 @@ import { useState } from "react";
 import { AlgebraPage } from "./pages/AlgebraPage";
 import { CalculusPage } from "./pages/CalculusPage";
 import { LinearAlgebraPage } from "./pages/LinearAlgebraPage";
+import { DifferentialEquationsPage } from "./pages/DifferentialEquationsPage";
 import { HistoryPage } from "./pages/HistoryPage";
 
-type Tab = "algebra" | "calculus" | "linear-algebra" | "history";
+type Tab = "algebra" | "calculus" | "linear-algebra" | "edo" | "history";
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>("algebra");
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div>
@@ -31,7 +31,6 @@ function App() {
         </div>
       </header>
 
-      {/* Tabs */}
       <nav className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
           <TabButton
@@ -50,6 +49,11 @@ function App() {
             label="Álgebra Lineal"
           />
           <TabButton
+            active={activeTab === "edo"}
+            onClick={() => setActiveTab("edo")}
+            label="Ecuaciones Diferenciales"
+          />
+          <TabButton
             active={activeTab === "history"}
             onClick={() => setActiveTab("history")}
             label="Historial"
@@ -57,25 +61,20 @@ function App() {
         </div>
       </nav>
 
-      {/* Content */}
       <main className="max-w-6xl mx-auto px-4 py-8">
         {activeTab === "algebra" && <AlgebraPage />}
         {activeTab === "calculus" && <CalculusPage />}
         {activeTab === "linear-algebra" && <LinearAlgebraPage />}
+        {activeTab === "edo" && <DifferentialEquationsPage />}
         {activeTab === "history" && <HistoryPage />}
       </main>
 
-      {/* Footer */}
       <footer className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-gray-400">
         © 2026 BoxStone. Todos los derechos reservados.
       </footer>
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// Subcomponentes
-// ---------------------------------------------------------------------------
 
 interface TabButtonProps {
   active: boolean;
