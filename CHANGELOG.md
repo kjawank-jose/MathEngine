@@ -1,3 +1,19 @@
+## [Módulo de Transformadas de Fourier v1.0.0] — 2026-12-06
+
+### Aprobado
+
+- Implementación del motor para Transformadas de Fourier directas e inversas (`fourier.py`).
+- Implementación del cálculo manual de Series de Fourier para asegurar la correcta expansión en términos trigonométricos.
+- Detección automática de la variable real en las expresiones (x, t, etc.).
+- Endpoints REST `/transforms/fourier` y `/transforms/fourier_series`.
+- Interfaz visual unificada con selectores para Laplace, Fourier y Series.
+- Integración con el historial.
+
+### Estado
+
+- Módulo de Transformadas de Fourier y Series funcional y verificado.
+- Fecha: 06 de diciembre de 2026.
+
 ## [Módulo de Transformadas de Laplace v1.0.0] — 2026-12-06
 
 ### Aprobado
@@ -13,7 +29,6 @@
 
 - Módulo de Transformadas de Laplace funcional y verificado.
 - Fecha: 06 de diciembre de 2026.
-
 
 ## [Módulo de Ecuaciones Diferenciales v1.0.0] — 2026-12-06
 
