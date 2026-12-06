@@ -24,6 +24,7 @@ from app.api.v1 import (
     routes_linear_algebra,
     routes_history,
     routes_differential_equations,
+    routes_transforms,
     )
 
 
@@ -67,3 +68,8 @@ api_router.include_router(routes_history.router)
 # Endpoints de Ecuaciones Diferenciales (ME-M05)
 # ---------------------------------------------------------------------------
 api_router.include_router(routes_differential_equations.router)
+
+# ---------------------------------------------------------------------------
+# Endpoints de Transformadas (ME-M08)
+# ---------------------------------------------------------------------------
+api_router.include_router(routes_transforms.router)

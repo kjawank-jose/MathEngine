@@ -108,6 +108,7 @@ _ALLOWED_VARIABLES: tuple[str, ...] = (
     "c",
     "d",
     "m",
+    "s",
 )
 
 _SYMBOLS: dict[str, Symbol] = {name: Symbol(name) for name in _ALLOWED_VARIABLES}

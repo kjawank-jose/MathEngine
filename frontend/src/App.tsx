@@ -11,8 +11,9 @@ import { CalculusPage } from "./pages/CalculusPage";
 import { LinearAlgebraPage } from "./pages/LinearAlgebraPage";
 import { DifferentialEquationsPage } from "./pages/DifferentialEquationsPage";
 import { HistoryPage } from "./pages/HistoryPage";
+import { TransformsPage } from "./pages/TransformsPage";
 
-type Tab = "algebra" | "calculus" | "linear-algebra" | "edo" | "history";
+type Tab = "algebra" | "calculus" | "linear-algebra" | "edo" | "transforms" | "history";
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>("algebra");
@@ -58,6 +59,11 @@ function App() {
             onClick={() => setActiveTab("history")}
             label="Historial"
           />
+          <TabButton
+            active={activeTab === "transforms"}
+            onClick={() => setActiveTab("transforms")}
+            label="Transformadas"
+          />
         </div>
       </nav>
 
@@ -67,6 +73,7 @@ function App() {
         {activeTab === "linear-algebra" && <LinearAlgebraPage />}
         {activeTab === "edo" && <DifferentialEquationsPage />}
         {activeTab === "history" && <HistoryPage />}
+        {activeTab === "transforms" && <TransformsPage />}
       </main>
 
       <footer className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-gray-400">
