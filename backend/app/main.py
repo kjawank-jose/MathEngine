@@ -26,6 +26,10 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+
+from app.core.database import Base, engine
+from app.models import history
+
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
@@ -52,7 +56,9 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
+# Crear las tablas en la base de datos al iniciar
 
+Base.metadata.create_all(bind=engine)
 
 # ---------------------------------------------------------------------------
 # CORS (ME-009 sección 11, ME-013 sección 8)

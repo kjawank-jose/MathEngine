@@ -9,12 +9,9 @@ import { useState } from "react";
 import { AlgebraPage } from "./pages/AlgebraPage";
 import { CalculusPage } from "./pages/CalculusPage";
 import { LinearAlgebraPage } from "./pages/LinearAlgebraPage";
+import { HistoryPage } from "./pages/HistoryPage";
 
-type Tab = "algebra" | "calculus" | "linear-algebra";
-
-// ---------------------------------------------------------------------------
-// Componente principal
-// ---------------------------------------------------------------------------
+type Tab = "algebra" | "calculus" | "linear-algebra" | "history";
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>("algebra");
@@ -36,7 +33,7 @@ function App() {
 
       {/* Tabs */}
       <nav className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-4 flex gap-1">
+        <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
           <TabButton
             active={activeTab === "algebra"}
             onClick={() => setActiveTab("algebra")}
@@ -52,6 +49,11 @@ function App() {
             onClick={() => setActiveTab("linear-algebra")}
             label="Álgebra Lineal"
           />
+          <TabButton
+            active={activeTab === "history"}
+            onClick={() => setActiveTab("history")}
+            label="Historial"
+          />
         </div>
       </nav>
 
@@ -60,6 +62,7 @@ function App() {
         {activeTab === "algebra" && <AlgebraPage />}
         {activeTab === "calculus" && <CalculusPage />}
         {activeTab === "linear-algebra" && <LinearAlgebraPage />}
+        {activeTab === "history" && <HistoryPage />}
       </main>
 
       {/* Footer */}
@@ -84,7 +87,7 @@ function TabButton({ active, onClick, label }: TabButtonProps) {
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+      className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
         active
           ? "border-blue-600 text-blue-600"
           : "border-transparent text-gray-600 hover:text-gray-900"

@@ -9,6 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
+import { saveHistory } from "../api/history";
 import { determinantMatrix, inverseMatrix, solveLinearSystem } from "../api/linear_algebra";
 import type { DeterminantData, InverseData, SolveSystemData } from "../types/api";
 
@@ -25,47 +26,28 @@ const OPERATIONS: OperationConfig[] = [
   {
     id: "determinant",
     label: "Determinante",
-    description: "Calcula el determinante de una matriz cuadrada.",
+    description: "Calcula el determinante de una matriz.",
   },
-  {
-    id: "inverse",
-    label: "Inversa",
-    description: "Calcula la inversa de una matriz cuadrada no singular.",
-  },
-  {
-    id: "solve_system",
-    label: "Resolver sistema",
-    description: "Resuelve un sistema de ecuaciones lineales.",
-  },
+  { id: "inverse", label: "Inversa", description: "Calcula la inversa de una matriz." },
+  { id: "solve_system", label: "Resolver sistema", description: "Resuelve ecuaciones lineales." },
 ];
 
-// ---------------------------------------------------------------------------
-// Utilidad para parsear matriz desde texto
-// ---------------------------------------------------------------------------
-
 function parseMatrix(text: string): (number | string)[][] {
-  // Divide por saltos de línea, punto y coma o barra inclinada
   const lines = text
     .split(/[\n;\/]+/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
-  return lines.map((line) => {
-    return line
-      .split(/[,\s]+/)
-      .map((cell) => {
-        const trimmed = cell.trim();
-        if (!trimmed) return null;
-        const num = Number(trimmed);
-        return Number.isNaN(num) ? trimmed : num;
-      })
-      .filter((cell) => cell !== null) as (number | string)[];
-  });
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  return lines.map(
+    (line) =>
+      line
+        .split(/[,\s]+/)
+        .map((c) => {
+          const n = Number(c);
+          return Number.isNaN(n) ? c : n;
+        })
+        .filter((c) => c !== null) as (number | string)[],
+  );
 }
-
-// ---------------------------------------------------------------------------
-// Componente principal
-// ---------------------------------------------------------------------------
 
 export function LinearAlgebraPage() {
   const [operation, setOperation] = useState<Operation>("determinant");
@@ -75,14 +57,9 @@ export function LinearAlgebraPage() {
 
   const mutation = useMutation<ResultData, Error, void>({
     mutationFn: async () => {
-      if (operation === "determinant") {
-        const matrix = parseMatrix(matrixText);
-        return determinantMatrix({ matrix });
-      }
-      if (operation === "inverse") {
-        const matrix = parseMatrix(matrixText);
-        return inverseMatrix({ matrix });
-      }
+      if (operation === "determinant")
+        return determinantMatrix({ matrix: parseMatrix(matrixText) });
+      if (operation === "inverse") return inverseMatrix({ matrix: parseMatrix(matrixText) });
 
       const equations = equationsText
         .split("\n")
@@ -98,6 +75,34 @@ export function LinearAlgebraPage() {
 
   const currentOp = OPERATIONS.find((op) => op.id === operation)!;
 
+  const handleSave = async () => {
+    if (!mutation.data) return;
+    const data = mutation.data;
+
+    const traceId = crypto.randomUUID();
+    let inputStr = "";
+    let resultStr = "";
+
+    if (operation === "solve_system" && "solutions" in data) {
+      inputStr = data.input.join(", ");
+      resultStr = Object.entries(data.solutions)
+        .map(([k, v]) => `${k} = ${v}`)
+        .join(", ");
+    } else if ("result_latex" in data) {
+      inputStr = JSON.stringify(data.input);
+      resultStr = data.result_latex;
+    }
+
+    await saveHistory({
+      trace_id: traceId,
+      module: "linear_algebra",
+      operation: operation,
+      input_str: inputStr,
+      result_str: resultStr,
+      steps_json: data.steps,
+    });
+  };
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     mutation.mutate();
@@ -108,52 +113,42 @@ export function LinearAlgebraPage() {
       return (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Matriz (una fila por línea, elementos separados por comas)
+            Matriz (filas separadas por saltos o barras)
           </label>
           <textarea
             value={matrixText}
             onChange={(e) => setMatrixText(e.target.value)}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             spellCheck={false}
           />
-          <p className="text-xs text-gray-500 mt-1">
-            Puedes usar saltos de línea (Enter), barras (/) o punto y coma (;) para separar las
-            filas. Ejemplo: <code>1, 2 / 3, 4</code> o <code>1, 2</code> (Enter) <code>3, 4</code>.
-          </p>
         </div>
       );
     }
-
     return null;
   }
 
   function renderSystemFields() {
     if (operation !== "solve_system") return null;
-
     return (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Ecuaciones (una por línea, con el signo =)
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Ecuaciones</label>
           <textarea
             value={equationsText}
             onChange={(e) => setEquationsText(e.target.value)}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             spellCheck={false}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Variables (separadas por coma)
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Variables</label>
           <input
             type="text"
             value={variablesText}
             onChange={(e) => setVariablesText(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
             autoComplete="off"
             spellCheck={false}
           />
@@ -168,7 +163,7 @@ export function LinearAlgebraPage() {
 
     if (operation === "solve_system" && "solutions" in data) {
       const solutionsLatex = Object.entries(data.solutions)
-        .map(([variable, value]) => `${variable} = ${value}`)
+        .map(([v, val]) => `${v} = ${val}`)
         .join(" \\quad ");
       return (
         <ResultPanel
@@ -178,6 +173,7 @@ export function LinearAlgebraPage() {
           exact={data.exact}
           steps={data.steps}
           verification={data.verification}
+          onSave={handleSave}
         />
       );
     }
@@ -191,10 +187,10 @@ export function LinearAlgebraPage() {
           exact={data.exact}
           steps={data.steps}
           verification={data.verification}
+          onSave={handleSave}
         />
       );
     }
-
     return null;
   }
 
@@ -208,11 +204,7 @@ export function LinearAlgebraPage() {
               setOperation(op.id);
               mutation.reset();
             }}
-            className={`p-4 rounded-lg border text-left transition-colors ${
-              operation === op.id
-                ? "bg-blue-50 border-blue-300"
-                : "bg-white border-gray-200 hover:bg-gray-50"
-            }`}
+            className={`p-4 rounded-lg border text-left transition-colors ${operation === op.id ? "bg-blue-50 border-blue-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
           >
             <div className="font-semibold text-gray-800">{op.label}</div>
             <div className="text-xs text-gray-500 mt-1">{op.description}</div>
@@ -222,7 +214,7 @@ export function LinearAlgebraPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-lg border border-gray-200 p-6 space-y-4"
+        className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm"
       >
         {renderMatrixField()}
         {renderSystemFields()}
@@ -230,14 +222,13 @@ export function LinearAlgebraPage() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
+          className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 transition-colors"
         >
           {mutation.isPending ? "Calculando..." : "Calcular"}
         </button>
       </form>
 
       {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}
-
       {renderResult()}
     </div>
   );

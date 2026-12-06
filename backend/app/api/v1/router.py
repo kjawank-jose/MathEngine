@@ -22,7 +22,10 @@ from app.api.v1 import (
     routes_calculus,
     routes_health,
     routes_linear_algebra,
-)
+    routes_history
+    )
+
+
 
 # ---------------------------------------------------------------------------
 # Router de la versión 1
@@ -53,3 +56,8 @@ api_router.include_router(routes_calculus.router)
 # ---------------------------------------------------------------------------
 
 api_router.include_router(routes_linear_algebra.router)
+
+# ---------------------------------------------------------------------------
+# Endpoints de historial (ME-T03)
+# ---------------------------------------------------------------------------
+api_router.include_router(routes_history.router)

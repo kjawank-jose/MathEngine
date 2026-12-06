@@ -6,7 +6,6 @@
 
 /**
  * Página de álgebra con las 4 operaciones: simplify, factor, expand, solve.
- * Conforme a ME-009 sección 6.2.
  */
 
 import { useState } from "react";
@@ -21,12 +20,8 @@ import {
   expandExpression,
   solveEquation,
 } from "../api/algebra";
-import type {
-  SimplifyData,
-  FactorData,
-  ExpandData,
-  SolveData,
-} from "../types/api";
+import { saveHistory } from "../api/history";
+import type { SimplifyData, FactorData, ExpandData, SolveData } from "../types/api";
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -47,25 +42,25 @@ const OPERATIONS: OperationConfig[] = [
   {
     id: "simplify",
     label: "Simplificar",
-    description: "Reduce una expresión algebraica a su forma más simple.",
+    description: "Reduce una expresión a su forma más simple.",
     placeholder: "Ej. (x^2 - 1) / (x - 1)",
   },
   {
     id: "factor",
     label: "Factorizar",
-    description: "Descompone una expresión en factores irreducibles.",
+    description: "Descompone una expresión en factores.",
     placeholder: "Ej. x^2 - 5*x + 6",
   },
   {
     id: "expand",
     label: "Expandir",
-    description: "Multiplica los factores para obtener la expresión desarrollada.",
+    description: "Multiplica los factores para desarrollarlos.",
     placeholder: "Ej. (x + 1)^3",
   },
   {
     id: "solve",
     label: "Resolver ecuación",
-    description: "Encuentra las raíces de una ecuación (debe incluir '=').",
+    description: "Encuentra las raíces de una ecuación.",
     placeholder: "Ej. x^2 - 5*x + 6 = 0",
   },
 ];
@@ -98,11 +93,33 @@ export function AlgebraPage() {
     mutation.mutate(value);
   }
 
-  function renderResult() {
-    if (!mutation.data) return null;
-
+  // Función para guardar en el historial
+  const handleSave = async () => {
+    if (!mutation.data) return;
     const data = mutation.data;
 
+    const traceId = crypto.randomUUID();
+    let resultStr = "";
+
+    if ("result_latex" in data) resultStr = data.result_latex;
+    else if ("solutions_latex" in data) resultStr = data.solutions_latex.join(", ");
+    else resultStr = JSON.stringify(data);
+
+    await saveHistory({
+      trace_id: traceId,
+      module: "algebra",
+      operation: operation,
+      input_str: data.input,
+      result_str: resultStr,
+      steps_json: data.steps,
+    });
+  };
+
+  function renderResult() {
+    if (!mutation.data) return null;
+    const data = mutation.data;
+
+    // Caso 1: Resolución de ecuaciones
     if (operation === "solve" && "solutions_latex" in data) {
       return (
         <ResultPanel
@@ -112,10 +129,12 @@ export function AlgebraPage() {
           exact={data.exact}
           steps={data.steps}
           verification={data.verification}
+          onSave={handleSave} // <--- AQUÍ AÑADIMOS EL BOTÓN
         />
       );
     }
 
+    // Caso 2: Simplificar, Factorizar o Expandir
     if ("result_latex" in data) {
       return (
         <ResultPanel
@@ -125,6 +144,7 @@ export function AlgebraPage() {
           exact={data.exact}
           steps={data.steps}
           verification={data.verification}
+          onSave={handleSave} // <--- AQUÍ AÑADIMOS EL BOTÓN
         />
       );
     }
@@ -155,8 +175,8 @@ export function AlgebraPage() {
         ))}
       </div>
 
-      {/* Formulario de entrada (MathEditor en lugar de MathInput) */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      {/* Formulario de entrada */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <MathEditor
           key={operation}
           label={`Expresión a ${currentOp.label.toLowerCase()}`}
@@ -167,12 +187,7 @@ export function AlgebraPage() {
       </div>
 
       {/* Error */}
-      {mutation.isError && (
-        <ErrorAlert
-          error={mutation.error}
-          onClose={() => mutation.reset()}
-        />
-      )}
+      {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}
 
       {/* Resultado */}
       {renderResult()}

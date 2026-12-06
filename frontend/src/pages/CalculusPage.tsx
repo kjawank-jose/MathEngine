@@ -11,6 +11,7 @@ import { MathEditor } from "../components/MathEditor";
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { GraphViewer } from "../components/GraphViewer";
+import { saveHistory } from "../api/history";
 import {
   differentiateExpression,
   limitExpression,
@@ -40,25 +41,25 @@ const OPERATIONS: OperationConfig[] = [
   {
     id: "differentiate",
     label: "Derivar",
-    description: "Calcula la derivada de una expresión respecto de una variable.",
+    description: "Calcula la derivada de una expresión.",
     placeholder: "Ej. x^3 + 2*x",
   },
   {
     id: "limit",
     label: "Límite",
-    description: "Calcula el límite de una expresión cuando la variable tiende a un punto.",
+    description: "Calcula el límite cuando x tiende a un punto.",
     placeholder: "Ej. sin(x)/x",
   },
   {
     id: "integrate",
     label: "Integral indefinida",
-    description: "Calcula la integral indefinida (antiderivada) de una expresión.",
+    description: "Calcula la antiderivada.",
     placeholder: "Ej. x^2",
   },
   {
     id: "definite_integral",
     label: "Integral definida",
-    description: "Calcula el área bajo la curva entre dos límites.",
+    description: "Calcula el área bajo la curva.",
     placeholder: "Ej. x^2",
   },
 ];
@@ -70,15 +71,12 @@ export function CalculusPage() {
   const [lower, setLower] = useState("0");
   const [upper, setUpper] = useState("1");
   const [currentExpression, setCurrentExpression] = useState("");
-
-  // Estado para la gráfica
   const [plotData, setPlotData] = useState<PlotData | null>(null);
 
-  // Mutación para calcular
   const mutation = useMutation<ResultData, Error, string>({
     mutationFn: async (pythonExpression: string) => {
       setCurrentExpression(pythonExpression);
-      setPlotData(null); // Limpiar gráfica anterior
+      setPlotData(null);
 
       if (!pythonExpression.trim()) throw new Error("La expresión no puede estar vacía.");
 
@@ -95,13 +93,32 @@ export function CalculusPage() {
     },
   });
 
-  // Mutación para graficar
   const plotMutation = useMutation<PlotData, Error, void>({
     mutationFn: () => plotExpression({ expression: currentExpression }),
     onSuccess: (data) => setPlotData(data),
   });
 
   const currentOp = OPERATIONS.find((op) => op.id === operation)!;
+
+  const handleSave = async () => {
+    if (!mutation.data) return;
+    const data = mutation.data;
+
+    const traceId = crypto.randomUUID();
+    let resultStr = "";
+
+    if ("result_latex" in data) resultStr = data.result_latex;
+    else resultStr = JSON.stringify(data);
+
+    await saveHistory({
+      trace_id: traceId,
+      module: "calculus",
+      operation: operation,
+      input_str: data.input,
+      result_str: resultStr,
+      steps_json: data.steps,
+    });
+  };
 
   function renderExtraFields() {
     if (operation === "limit") {
@@ -172,9 +189,9 @@ export function CalculusPage() {
             exact={data.exact}
             steps={data.steps}
             verification={data.verification}
+            onSave={handleSave}
           />
 
-          {/* Botón para graficar */}
           <button
             onClick={() => plotMutation.mutate()}
             disabled={plotMutation.isPending}
