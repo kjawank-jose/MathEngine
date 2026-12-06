@@ -1,3 +1,18 @@
+## [Módulo de Ecuaciones Diferenciales v1.0.0] — 2026-12-06
+
+### Aprobado
+
+- Implementación del motor simbólico para resolver EDOs (`solve_ode.py`).
+- Clasificación automática del tipo de ecuación (orden, método de resolución).
+- Endpoint REST `/differential_equations/solve`.
+- Creación de la página `DifferentialEquationsPage.tsx` en el frontend.
+- Integración con el historial y verificación de soluciones por sustitución.
+
+### Estado
+
+- Módulo de Ecuaciones Diferenciales funcional y verificado.
+- Fecha: 06 de diciembre de 2026.
+
 ## [Graficación Interactiva v1.0.0] — 2026-12-05
 
 ### Aprobado
