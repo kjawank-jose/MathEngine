@@ -1,3 +1,20 @@
+## [Módulo de Transformadas de Laplace v1.0.0] — 2026-12-06
+
+### Aprobado
+
+- Implementación del motor simbólico para Transformadas de Laplace directas e inversas (`laplace.py`).
+- Corrección del parser para permitir la variable `s` (frecuencia compleja).
+- Generación de pasos explicativos con la definición de la integral.
+- Endpoint REST `/transforms/laplace`.
+- Creación de la página `TransformsPage.tsx` con selector de modo directo/inverso.
+- Integración con el historial.
+
+### Estado
+
+- Módulo de Transformadas de Laplace funcional y verificado.
+- Fecha: 06 de diciembre de 2026.
+
+
 ## [Módulo de Ecuaciones Diferenciales v1.0.0] — 2026-12-06
 
 ### Aprobado
