@@ -1,3 +1,18 @@
+## [Graficación de Series de Fourier v1.0.0] — 2026-12-06
+
+### Aprobado
+
+- Implementación de la extensión periódica de funciones en el motor de graficación (`plot.py`).
+- Integración de Plotly en la página de Transformadas para comparar la función original con la serie truncada.
+- Adición de un slider para seleccionar el número de términos (de 1 a 20).
+- Soporte de curvas superpuestas (función original en azul, aproximación en rojo punteado).
+- Corrección de variables de integración para la Serie de Fourier.
+
+### Estado
+
+- Módulo de Series de Fourier con gráficos interactivos funcional y verificado.
+- Fecha: 06 de diciembre de 2026.
+
 ## [Módulo de Transformadas de Fourier v1.0.0] — 2026-12-06
 
 ### Aprobado
