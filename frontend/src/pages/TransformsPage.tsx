@@ -10,9 +10,12 @@ import { useMutation } from "@tanstack/react-query";
 import { MathEditor } from "../components/MathEditor";
 import { ResultPanel } from "../components/ResultPanel";
 import { ErrorAlert } from "../components/ErrorAlert";
+import { GraphViewer } from "../components/GraphViewer";
 import { laplaceTransform, fourierTransform, fourierSeries } from "../api/transforms";
+import { plotExpression } from "../api/calculus";
 import { saveHistory } from "../api/history";
 import type { LaplaceData, FourierData, FourierSeriesData } from "../api/transforms";
+import type { PlotData } from "../types/api";
 
 type TransformType = "laplace" | "fourier" | "fourier_series";
 type AnyData = LaplaceData | FourierData | FourierSeriesData;
@@ -31,9 +34,18 @@ export function TransformsPage() {
   const [lower, setLower] = useState("-pi");
   const [upper, setUpper] = useState("pi");
 
+  // ESTADO DEL SLIDER
+  const [nTerms, setNTerms] = useState(5);
+
+  const [originalPlot, setOriginalPlot] = useState<PlotData | null>(null);
+  const [seriesPlot, setSeriesPlot] = useState<PlotData | null>(null);
+
   const mutation = useMutation<AnyData, Error, string>({
     mutationFn: (expression: string) => {
       if (!expression.trim()) throw new Error("La expresión no puede estar vacía.");
+
+      setOriginalPlot(null);
+      setSeriesPlot(null);
 
       if (type === "laplace") {
         return laplaceTransform({
@@ -51,13 +63,51 @@ export function TransformsPage() {
           inverse: mode === "inverse",
         });
       }
-      // fourier_series
+
+      // Serie de Fourier incluye el número de términos
       return fourierSeries({
         expression,
         variable: timeVar,
         lower,
         upper,
+        n_terms: nTerms,
       });
+    },
+  });
+
+  const plotMutation = useMutation({
+    mutationFn: async () => {
+      if (type !== "fourier_series" || !mutation.data) return;
+
+      const data = mutation.data as FourierSeriesData;
+      const range = 3 * Math.PI;
+
+      // 1. Graficar la función original (Azul)
+      const orig = await plotExpression({
+        expression: data.input,
+        variable: data.variable,
+        min_x: -range,
+        max_x: range,
+        is_periodic: true,
+        period_start: -Math.PI,
+        period_end: Math.PI,
+      });
+      setOriginalPlot(orig);
+
+      // 2. Graficar la serie (Roja)
+      try {
+        const series = await plotExpression({
+          expression: data.result,
+          variable: data.variable,
+          min_x: -range,
+          max_x: range,
+        });
+        setSeriesPlot(series);
+      } catch (error) {
+        console.error("Error al graficar la serie:", error);
+        setSeriesPlot(null);
+        throw error;
+      }
     },
   });
 
@@ -78,34 +128,60 @@ export function TransformsPage() {
   function renderInputFields() {
     if (type === "fourier_series") {
       return (
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Variable</label>
-            <input
-              type="text"
-              value={timeVar}
-              onChange={(e) => setTimeVar(e.target.value)}
-              maxLength={1}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
-            />
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Variable</label>
+              <input
+                type="text"
+                value={timeVar}
+                onChange={(e) => setTimeVar(e.target.value)}
+                maxLength={1}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Límite inferior
+              </label>
+              <input
+                type="text"
+                value={lower}
+                onChange={(e) => setLower(e.target.value)}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Límite superior
+              </label>
+              <input
+                type="text"
+                value={upper}
+                onChange={(e) => setUpper(e.target.value)}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Límite inferior</label>
+
+          {/* SLIDER DE TÉRMINOS */}
+          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Número de términos de la serie:{" "}
+              <span className="font-bold text-blue-600">{nTerms}</span>
+            </label>
             <input
-              type="text"
-              value={lower}
-              onChange={(e) => setLower(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              type="range"
+              min="1"
+              max="20"
+              value={nTerms}
+              onChange={(e) => setNTerms(Number(e.target.value))}
+              className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Límite superior</label>
-            <input
-              type="text"
-              value={upper}
-              onChange={(e) => setUpper(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
-            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>1 (Aproximación básica)</span>
+              <span>20 (Casi exacta)</span>
+            </div>
           </div>
         </div>
       );
@@ -141,9 +217,61 @@ export function TransformsPage() {
     );
   }
 
+  function renderResult() {
+    if (!mutation.data) return null;
+    const data = mutation.data;
+
+    return (
+      <div className="space-y-4">
+        <ResultPanel
+          title={TABS.find((t) => t.id === type)?.label || "Resultado"}
+          input={data.input}
+          result_latex={data.result_latex}
+          exact={data.exact}
+          steps={data.steps}
+          verification={data.verification}
+          onSave={handleSave}
+        />
+
+        {type === "fourier_series" && (
+          <button
+            onClick={() => plotMutation.mutate()}
+            disabled={plotMutation.isPending}
+            className="w-full py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm flex justify-center items-center gap-2"
+          >
+            {plotMutation.isPending
+              ? "Generando gráfica..."
+              : "📈 Ver Gráfica Original vs Serie de Fourier"}
+          </button>
+        )}
+
+        {plotMutation.isError && (
+          <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
+        )}
+
+        {plotMutation.isError && (
+          <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
+        )}
+
+        {plotMutation.isError && (
+          <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
+        )}
+
+        {originalPlot && seriesPlot && (
+          <GraphViewer
+            data={originalPlot}
+            secondaryData={seriesPlot} // <--- ESTO ES CLAVE
+            title="Comparación: Función Original vs. Serie de Fourier"
+            primaryName="Función Original"
+            secondaryName={`Serie Truncada (${nTerms} términos)`}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Selector de Transformada */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {TABS.map((t) => (
           <button
@@ -151,6 +279,8 @@ export function TransformsPage() {
             onClick={() => {
               setType(t.id);
               mutation.reset();
+              setOriginalPlot(null);
+              setSeriesPlot(null);
             }}
             className={`p-4 rounded-lg border text-left transition-colors ${
               type === t.id
@@ -165,7 +295,6 @@ export function TransformsPage() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm">
-        {/* Selector Directa/Inversa (solo para Laplace y Fourier) */}
         {(type === "laplace" || type === "fourier") && (
           <div className="flex gap-2 mb-4">
             <button
@@ -208,18 +337,7 @@ export function TransformsPage() {
       </div>
 
       {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}
-
-      {mutation.data && (
-        <ResultPanel
-          title={TABS.find((t) => t.id === type)?.label || "Resultado"}
-          input={mutation.data.input}
-          result_latex={mutation.data.result_latex}
-          exact={mutation.data.exact}
-          steps={mutation.data.steps}
-          verification={mutation.data.verification}
-          onSave={handleSave}
-        />
-      )}
+      {renderResult()}
     </div>
   );
 }

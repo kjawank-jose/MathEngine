@@ -81,3 +81,20 @@ async def laplace_endpoint(request: LaplaceRequest) -> dict[str, Any]:
     )
     return build_success(data, trace_id=trace_id)
 
+@router.post(
+    "/fourier_series",
+    response_model=FourierSeriesResponse,
+    summary="Calcula la Serie de Fourier",
+    description="Expande una función en su Serie de Fourier en un intervalo dado.",
+)
+async def fourier_series_endpoint(request: FourierSeriesRequest) -> dict[str, Any]:
+    trace_id = str(uuid.uuid4())
+    data = fourier_series_expression(
+        request.expression,
+        variable=request.variable,
+        lower=request.lower,
+        upper=request.upper,
+        n_terms=request.n_terms,  # <--- Añadir esta línea
+    )
+    return build_success(data, trace_id=trace_id)
+

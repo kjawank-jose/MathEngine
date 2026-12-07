@@ -183,7 +183,7 @@ def fourier_series_expression(
         "variable": str(x),
         "lower": lower,
         "upper": upper,
-        "result": str(result_expr),
+        "result": str(sp.simplify(result_expr)).replace("**", "^"), 
         "result_latex": result_str,
         "exact": True,
         "steps": steps,

@@ -112,3 +112,11 @@ class FourierSeriesData(BaseModel):
 
 class FourierSeriesResponse(SuccessResponse[FourierSeriesData]):
     """Respuesta del endpoint /transforms/fourier_series."""
+
+class FourierSeriesRequest(BaseModel):
+    """Solicitud para calcular una Serie de Fourier."""
+    expression: str = Field(..., description="Expresión a expandir.", examples=["x^2"])
+    variable: str = Field(default="x", description="Variable independiente.", max_length=1)
+    lower: str = Field(default="-pi", description="Límite inferior del intervalo.", max_length=20)
+    upper: str = Field(default="pi", description="Límite superior del intervalo.", max_length=20)
+    n_terms: int = Field(default=5, ge=1, le=20, description="Número de términos (1 a 20).")

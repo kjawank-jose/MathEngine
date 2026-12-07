@@ -185,6 +185,9 @@ async def plot_endpoint(request: PlotRequest) -> dict[str, Any]:
         variable=request.variable,
         min_x=request.min_x,
         max_x=request.max_x,
+        is_periodic=request.is_periodic,
+        period_start=request.period_start,
+        period_end=request.period_end,
     )
     return build_success(data, trace_id=trace_id)
 

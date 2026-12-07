@@ -290,6 +290,10 @@ class PlotRequest(BaseModel):
     min_x: float = Field(default=-10.0, description="Límite inferior del eje X.")
     max_x: float = Field(default=10.0, description="Límite superior del eje X.")
 
+    is_periodic: bool = Field(default=False, description="Si es True, repite la función.")
+    period_start: float = Field(default=-3.141592653589793, description="Inicio del periodo.")
+    period_end: float = Field(default=3.141592653589793, description="Fin del periodo.")
+
 
 class PlotData(BaseModel):
     """Datos de la gráfica."""

@@ -6,11 +6,7 @@
 
 """
 Módulo de generación de datos para graficación.
-
-Convierte una expresión simbólica en una serie de puntos (x, y)
-utilizando NumPy para un cálculo rápido y seguro.
-
-Conforme a ME-M02, ME-009 y ME-010.
+Soporta extensión periódica de funciones.
 """
 
 from __future__ import annotations
@@ -31,44 +27,56 @@ def generate_plot_data(
     min_x: float = -10.0,
     max_x: float = 10.0,
     num_points: int = 400,
+    is_periodic: bool = False,
+    period_start: float = -3.141592653589793,
+    period_end: float = 3.141592653589793,
 ) -> dict[str, Any]:
     """
     Genera los puntos (x, y) para graficar una expresión.
     """
-    # 1. Parseo seguro
     tree = parse_expression(
         expression,
         variable=variable,
         module=MODULE_ID,
         operation=OPERATION_ID,
     )
+    
+    # Forzamos la expansión de la expresión
+    tree = sp.expand(tree)
 
-    # 2. Convertir la expresión de SymPy a una función de NumPy
     symbol = sp.Symbol(variable)
     try:
-        # Usamos numpy como módulo para que sea rápido
-        f = sp.lambdify(symbol, tree, modules=["numpy"])
+        # Le pasamos el diccionario de NumPy para que convierta 'pi' correctamente
+        f = sp.lambdify(symbol, tree, modules=["numpy", "math"])
     except Exception as e:
         raise ValueError(f"No se pudo compilar la función para graficar: {str(e)}")
 
-    # 3. Generar los valores de X
     x_vals = np.linspace(min_x, max_x, num_points)
 
-    # 4. Calcular los valores de Y
+    if is_periodic:
+        period = period_end - period_start
+        x_eval = (x_vals - period_start) % period + period_start
+    else:
+        x_eval = x_vals
+
     try:
         with np.errstate(divide='ignore', invalid='ignore'):
-            y_vals = f(x_vals)
-            # Asegurarnos de que sea un array de NumPy (por si la función es constante)
-            y_vals = np.asarray(y_vals)
-            y_vals = np.real(y_vals)  # Ignorar partes imaginarias (ej. raíces de negativos)
-            
-            # Reemplazar infinitos y NaN por None para que Plotly corte la línea
+            y_vals = f(x_eval)
+            if np.isscalar(y_vals):
+                y_vals = np.full_like(x_eval, float(y_vals), dtype=np.float64)
+            else:
+                y_vals = np.asarray(y_vals, dtype=np.float64)
+                if y_vals.ndim == 0:
+                    y_vals = np.full_like(x_eval, float(y_vals))
+            y_vals = np.real(y_vals)
             y_vals = np.where(np.isfinite(y_vals), y_vals, np.nan)
-    except Exception:
-        # Si falla la evaluación (ej. división por cero en toda la línea), devolvemos NaNs
-        y_vals = np.full_like(x_vals, np.nan)
+            
+       
 
-    # 5. Convertir a listas para enviar por JSON
+    except Exception as e:
+        print(f"ERROR GRAFICANDO: {e}")
+        y_vals = np.full_like(x_eval, np.nan)
+
     return {
         "x": x_vals.tolist(),
         "y": y_vals.tolist()

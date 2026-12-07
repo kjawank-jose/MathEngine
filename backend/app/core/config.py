@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     default_timeout_seconds: int = 10
     complex_timeout_seconds: int = 30
-    max_expression_length: int = 1000
+    max_expression_length: int = 10000
     max_variables: int = 20
 
 
