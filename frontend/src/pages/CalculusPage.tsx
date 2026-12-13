@@ -123,14 +123,15 @@ export function CalculusPage() {
   function renderExtraFields() {
     if (operation === "limit") {
       return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Punto (x → ?)</label>
             <input
               type="text"
               value={point}
               onChange={(e) => setPoint(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              autoComplete="off"
             />
           </div>
           <div>
@@ -138,7 +139,7 @@ export function CalculusPage() {
             <select
               value={direction}
               onChange={(e) => setDirection(e.target.value as any)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg text-base"
             >
               <option value="+-">Bilateral (+-)</option>
               <option value="+">Por la derecha (+)</option>
@@ -150,14 +151,15 @@ export function CalculusPage() {
     }
     if (operation === "definite_integral") {
       return (
-        <div className="grid grid-cols-2 gap-4 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Límite inferior</label>
             <input
               type="text"
               value={lower}
               onChange={(e) => setLower(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              autoComplete="off"
             />
           </div>
           <div>
@@ -166,7 +168,8 @@ export function CalculusPage() {
               type="text"
               value={upper}
               onChange={(e) => setUpper(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              autoComplete="off"
             />
           </div>
         </div>

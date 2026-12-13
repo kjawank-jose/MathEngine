@@ -39,7 +39,7 @@ export function ResultPanel({
     try {
       await onSave();
       setSaveStatus("success");
-      setTimeout(() => setSaveStatus("idle"), 3000); // Limpiar mensaje después de 3s
+      setTimeout(() => setSaveStatus("idle"), 3000);
     } catch {
       setSaveStatus("error");
     }
@@ -47,12 +47,13 @@ export function ResultPanel({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div className="flex items-center gap-4">
-            <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+      {/* Redujimos p-6 a p-4 en móvil */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-800">{title}</h2>
             <span
-              className={`text-xs px-2 py-1 rounded-full ${
+              className={`text-[10px] sm:text-xs px-2 py-1 rounded-full ${
                 exact ? "bg-blue-100 text-blue-800" : "bg-orange-100 text-orange-800"
               }`}
             >
@@ -64,32 +65,32 @@ export function ResultPanel({
             <button
               onClick={handleSave}
               disabled={isSaving || saveStatus === "success"}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+              className={`px-3 py-2 min-h-[44px] sm:min-h-0 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1 sm:gap-2 ${
                 saveStatus === "success"
                   ? "bg-green-100 text-green-800"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {saveStatus === "success" ? "✅ Guardado" : isSaving ? "Guardando..." : "💾 Guardar en historial"}
+              {saveStatus === "success" ? "✅ Guardado" : isSaving ? "Guardando..." : "💾 Guardar"}
             </button>
           )}
         </div>
 
-        <div className="mb-4">
-          <p className="text-sm text-gray-500 mb-1">Expresión original</p>
-          <div className="bg-gray-50 rounded p-3 text-gray-800">
+        <div className="mb-3 sm:mb-4">
+          <p className="text-xs sm:text-sm text-gray-500 mb-1">Expresión original</p>
+          <div className="bg-gray-50 rounded p-2 sm:p-3 text-sm sm:text-base text-gray-800 overflow-x-auto">
             <MathRender latex={input} />
           </div>
         </div>
 
         <div>
-          <p className="text-sm text-gray-500 mb-1">Resultado</p>
-          <div className="bg-blue-50 rounded p-4 text-blue-900 text-lg">
+          <p className="text-xs sm:text-sm text-gray-500 mb-1">Resultado</p>
+          <div className="bg-blue-50 rounded p-3 sm:p-4 text-base sm:text-lg text-blue-900 overflow-x-auto">
             <MathRender latex={result_latex} displayMode />
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3 sm:mt-4">
           <VerificationBadge verification={verification} />
         </div>
       </div>

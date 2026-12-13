@@ -129,7 +129,7 @@ export function TransformsPage() {
     if (type === "fourier_series") {
       return (
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Variable</label>
               <input
@@ -137,7 +137,7 @@ export function TransformsPage() {
                 value={timeVar}
                 onChange={(e) => setTimeVar(e.target.value)}
                 maxLength={1}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
               />
             </div>
             <div>
@@ -148,7 +148,7 @@ export function TransformsPage() {
                 type="text"
                 value={lower}
                 onChange={(e) => setLower(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
               />
             </div>
             <div>
@@ -159,12 +159,11 @@ export function TransformsPage() {
                 type="text"
                 value={upper}
                 onChange={(e) => setUpper(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
               />
             </div>
           </div>
 
-          {/* SLIDER DE TÉRMINOS */}
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Número de términos de la serie:{" "}
@@ -176,11 +175,11 @@ export function TransformsPage() {
               max="20"
               value={nTerms}
               onChange={(e) => setNTerms(Number(e.target.value))}
-              className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-3 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
             />
             <div className="flex justify-between text-xs text-gray-500 mt-1">
-              <span>1 (Aproximación básica)</span>
-              <span>20 (Casi exacta)</span>
+              <span>1</span>
+              <span>20</span>
             </div>
           </div>
         </div>
@@ -188,7 +187,7 @@ export function TransformsPage() {
     }
 
     return (
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             {mode === "inverse" ? "Variable de frecuencia" : "Variable de tiempo"}
@@ -198,7 +197,7 @@ export function TransformsPage() {
             value={timeVar}
             onChange={(e) => setTimeVar(e.target.value)}
             maxLength={1}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
           />
         </div>
         <div>
@@ -210,7 +209,7 @@ export function TransformsPage() {
             value={freqVar}
             onChange={(e) => setFreqVar(e.target.value)}
             maxLength={1}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
           />
         </div>
       </div>
@@ -296,13 +295,13 @@ export function TransformsPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm">
         {(type === "laplace" || type === "fourier") && (
-          <div className="flex gap-2 mb-4">
+          <div className="flex flex-col sm:flex-row gap-2 mb-4">
             <button
               onClick={() => {
                 setMode("direct");
                 mutation.reset();
               }}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium border ${mode === "direct" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
+              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border ${mode === "direct" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
             >
               Transformada Directa
             </button>
@@ -311,7 +310,7 @@ export function TransformsPage() {
                 setMode("inverse");
                 mutation.reset();
               }}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium border ${mode === "inverse" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
+              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border ${mode === "inverse" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
             >
               Transformada Inversa
             </button>

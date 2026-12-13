@@ -10,70 +10,58 @@ import { AlgebraPage } from "./pages/AlgebraPage";
 import { CalculusPage } from "./pages/CalculusPage";
 import { LinearAlgebraPage } from "./pages/LinearAlgebraPage";
 import { DifferentialEquationsPage } from "./pages/DifferentialEquationsPage";
-import { HistoryPage } from "./pages/HistoryPage";
 import { TransformsPage } from "./pages/TransformsPage";
+import { HistoryPage } from "./pages/HistoryPage";
 
 type Tab = "algebra" | "calculus" | "linear-algebra" | "edo" | "transforms" | "history";
+
+const TABS: { id: Tab; label: string; shortLabel: string }[] = [
+  { id: "algebra", label: "Álgebra", shortLabel: "Álgebra" },
+  { id: "calculus", label: "Cálculo", shortLabel: "Cálculo" },
+  { id: "linear-algebra", label: "Álgebra Lineal", shortLabel: "Álg. Lineal" },
+  { id: "edo", label: "Ecuaciones Diferenciales", shortLabel: "EDO" },
+  { id: "transforms", label: "Transformadas", shortLabel: "Transform." },
+  { id: "history", label: "Historial", shortLabel: "Historial" },
+];
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>("algebra");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-dvh bg-gray-50 flex flex-col">
       <header className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 py-2 sm:py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">MathEngine</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">MathEngine</h1>
+            <p className="hidden sm:block text-sm text-gray-500">
               Plataforma de resolución matemática y científica
             </p>
           </div>
-          <span className="text-xs text-gray-400">v1.0.0</span>
+          <span className="hidden sm:inline text-xs text-gray-400">v1.0.0</span>
         </div>
       </header>
 
-      <nav className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
-          <TabButton
-            active={activeTab === "algebra"}
-            onClick={() => setActiveTab("algebra")}
-            label="Álgebra"
-          />
-          <TabButton
-            active={activeTab === "calculus"}
-            onClick={() => setActiveTab("calculus")}
-            label="Cálculo"
-          />
-          <TabButton
-            active={activeTab === "linear-algebra"}
-            onClick={() => setActiveTab("linear-algebra")}
-            label="Álgebra Lineal"
-          />
-          <TabButton
-            active={activeTab === "edo"}
-            onClick={() => setActiveTab("edo")}
-            label="Ecuaciones Diferenciales"
-          />
-          <TabButton
-            active={activeTab === "history"}
-            onClick={() => setActiveTab("history")}
-            label="Historial"
-          />
-          <TabButton
-            active={activeTab === "transforms"}
-            onClick={() => setActiveTab("transforms")}
-            label="Transformadas"
-          />
+      <nav className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div className="max-w-6xl mx-auto px-2 sm:px-4 flex overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden">
+          {TABS.map((tab) => (
+            <TabButton
+              key={tab.id}
+              active={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              label={tab.label}
+              shortLabel={tab.shortLabel}
+            />
+          ))}
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-6 w-full flex-1">
         {activeTab === "algebra" && <AlgebraPage />}
         {activeTab === "calculus" && <CalculusPage />}
         {activeTab === "linear-algebra" && <LinearAlgebraPage />}
         {activeTab === "edo" && <DifferentialEquationsPage />}
-        {activeTab === "history" && <HistoryPage />}
         {activeTab === "transforms" && <TransformsPage />}
+        {activeTab === "history" && <HistoryPage />}
       </main>
 
       <footer className="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-gray-400">
@@ -87,19 +75,21 @@ interface TabButtonProps {
   active: boolean;
   onClick: () => void;
   label: string;
+  shortLabel: string;
 }
 
-function TabButton({ active, onClick, label }: TabButtonProps) {
+function TabButton({ active, onClick, label, shortLabel }: TabButtonProps) {
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+      className={`min-h-[44px] px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center justify-center whitespace-nowrap snap-start ${
         active
           ? "border-blue-600 text-blue-600"
           : "border-transparent text-gray-600 hover:text-gray-900"
       }`}
     >
-      {label}
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sm:hidden">{shortLabel}</span>
     </button>
   );
 }

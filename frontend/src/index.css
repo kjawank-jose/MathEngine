@@ -32,15 +32,15 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ---------------------------------------------------------------------------
-   Ajustes de KaTeX para que se integre bien con Tailwind
+   Ajustes de KaTeX
    --------------------------------------------------------------------------- */
 
 .katex {
@@ -51,4 +51,19 @@ body {
   margin: 1rem 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* En pantallas de celular (menos de 640px), reducimos un poco el tamaño de las fórmulas */
+@media (max-width: 640px) {
+  .katex {
+    font-size: 0.95em;
+  }
+  .katex-display {
+    margin: 0.5rem 0;
+  }
+}
+
+/* Ocultar el icono nativo del teclado de MathLive para evitar redundancia */
+math-field::part(virtual-keyboard-toggle) {
+  display: none;
 }

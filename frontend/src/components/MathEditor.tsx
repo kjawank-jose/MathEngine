@@ -5,7 +5,6 @@
 // Consultar el archivo LICENSE en la raíz del repositorio.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-// IMPORTANTE: Importar el motor de MathLive (registra el custom element)
 import "mathlive";
 import type { MathfieldElement } from "mathlive";
 import "mathlive/static.css";
@@ -29,6 +28,7 @@ export function MathEditor({
   buttonText = "Resolver",
 }: MathEditorProps) {
   const mfRef = useRef<MathfieldElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null); // Referencia al botón
   const [latex, setLatex] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
 
@@ -36,10 +36,8 @@ export function MathEditor({
     const mf = mfRef.current;
     if (!mf) return;
 
-    // Política manual para controlar nosotros el teclado virtual
     mf.mathVirtualKeyboardPolicy = "manual";
 
-    // Escuchar cuando el usuario escribe
     const handleInput = () => {
       setLatex(mf.getValue("latex"));
       setWarning(null);
@@ -67,11 +65,6 @@ export function MathEditor({
       return;
     }
 
-    console.log("LaTeX original:", latexValue);
-    console.log("Python convertido:", python);
-
-    onSubmit(python);
-
     onSubmit(python);
   };
 
@@ -88,16 +81,18 @@ export function MathEditor({
     const mf = mfRef.current;
     if (!mf) return;
 
-    // Dar foco al editor
     mf.focus();
 
-    // Controlar el teclado virtual global
     const keyboard = (window as any).mathVirtualKeyboard;
     if (keyboard) {
       if (keyboard.visible) {
         keyboard.hide();
       } else {
         keyboard.show();
+        // Desplazar la pantalla un poco hacia abajo para asegurar que el botón sea visible
+        setTimeout(() => {
+          submitBtnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 100);
       }
     }
   };
@@ -118,26 +113,28 @@ export function MathEditor({
           />
         </div>
 
+        {/* Botón de teclado ahora es full-width en móvil y más alto */}
         <button
           type="button"
           onClick={toggleKeyboard}
-          className="mt-2 px-3 py-1.5 bg-gray-100 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-200 transition-colors flex items-center gap-2"
+          className="mt-3 w-full sm:w-auto px-4 py-3 min-h-[44px] bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 active:bg-gray-300 transition-colors flex items-center justify-center gap-2"
         >
           ⌨️ Mostrar / Ocultar teclado
         </button>
 
         {warning && (
-          <div className="mt-2 bg-yellow-50 border border-yellow-200 rounded p-2 text-sm text-yellow-800">
+          <div className="mt-2 bg-yellow-50 border border-yellow-200 rounded p-3 text-sm text-yellow-800">
             ⚠️ {warning}
           </div>
         )}
       </div>
 
-      <div className="flex gap-2 pt-2 border-t border-gray-100">
+      <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
         <button
+          ref={submitBtnRef}
           type="submit"
           disabled={isLoading || latex.trim().length === 0}
-          className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
+          className="w-full sm:w-auto px-6 py-3.5 min-h-[44px] bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? "Calculando..." : buttonText}
         </button>
@@ -145,7 +142,7 @@ export function MathEditor({
         <button
           type="button"
           onClick={handleClear}
-          className="px-5 py-2.5 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+          className="w-full sm:w-auto px-6 py-3.5 min-h-[44px] bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors"
         >
           Limpiar
         </button>
