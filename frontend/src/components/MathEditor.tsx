@@ -28,7 +28,7 @@ export function MathEditor({
   buttonText = "Resolver",
 }: MathEditorProps) {
   const mfRef = useRef<MathfieldElement>(null);
-  const submitBtnRef = useRef<HTMLButtonElement>(null); // Referencia al botón
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
   const [latex, setLatex] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
 
@@ -89,7 +89,6 @@ export function MathEditor({
         keyboard.hide();
       } else {
         keyboard.show();
-        // Desplazar la pantalla un poco hacia abajo para asegurar que el botón sea visible
         setTimeout(() => {
           submitBtnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         }, 100);
@@ -97,12 +96,15 @@ export function MathEditor({
     }
   };
 
+  // Verificamos si está vacío
+  const isEmpty = latex.trim().length === 0;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
 
-        <div className="border border-gray-300 rounded-lg p-2 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+        <div className="border border-gray-300 rounded-lg p-2 bg-white focus-within:ring-2 focus-within:ring-boxstone-blue focus-within:border-transparent">
           <math-field
             ref={mfRef}
             class="w-full min-h-[3rem] text-lg"
@@ -113,11 +115,10 @@ export function MathEditor({
           />
         </div>
 
-        {/* Botón de teclado ahora es full-width en móvil y más alto */}
         <button
           type="button"
           onClick={toggleKeyboard}
-          className="mt-3 w-full sm:w-auto px-4 py-3 min-h-[44px] bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 active:bg-gray-300 transition-colors flex items-center justify-center gap-2"
+          className="mt-3 w-full md:hidden px-4 py-3 min-h-[44px] bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 active:bg-gray-300 transition-colors flex items-center justify-center gap-2"
         >
           ⌨️ Mostrar / Ocultar teclado
         </button>
@@ -130,11 +131,16 @@ export function MathEditor({
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
+        {/* Usamos condicionales directos en className para forzar el color gris si está vacío o cargando */}
         <button
           ref={submitBtnRef}
           type="submit"
-          disabled={isLoading || latex.trim().length === 0}
-          className="w-full sm:w-auto px-6 py-3.5 min-h-[44px] bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed transition-colors"
+          disabled={isLoading || isEmpty}
+          className={`w-full sm:w-auto px-6 py-3.5 min-h-[44px] rounded-lg font-medium transition-colors ${
+            isLoading || isEmpty
+              ? "bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed"
+              : "bg-boxstone-blue text-white hover:bg-boxstone-dark shadow-sm"
+          }`}
         >
           {isLoading ? "Calculando..." : buttonText}
         </button>

@@ -130,7 +130,7 @@ export function CalculusPage() {
               type="text"
               value={point}
               onChange={(e) => setPoint(e.target.value)}
-              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue" // <-- CAMBIO AQUÍ
               autoComplete="off"
             />
           </div>
@@ -139,7 +139,7 @@ export function CalculusPage() {
             <select
               value={direction}
               onChange={(e) => setDirection(e.target.value as any)}
-              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg text-base"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue" // <-- CAMBIO AQUÍ
             >
               <option value="+-">Bilateral (+-)</option>
               <option value="+">Por la derecha (+)</option>
@@ -158,7 +158,7 @@ export function CalculusPage() {
               type="text"
               value={lower}
               onChange={(e) => setLower(e.target.value)}
-              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue" // <-- CAMBIO AQUÍ
               autoComplete="off"
             />
           </div>
@@ -168,7 +168,7 @@ export function CalculusPage() {
               type="text"
               value={upper}
               onChange={(e) => setUpper(e.target.value)}
-              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue" // <-- CAMBIO AQUÍ
               autoComplete="off"
             />
           </div>
@@ -225,7 +225,11 @@ export function CalculusPage() {
               mutation.reset();
               setPlotData(null);
             }}
-            className={`p-4 rounded-lg border text-left transition-colors ${operation === op.id ? "bg-blue-50 border-blue-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
+            className={`p-4 rounded-lg border text-left transition-colors ${
+              operation === op.id
+                ? "bg-blue-50 border-boxstone-blue/50 shadow-sm" // <-- COLOR BOXSTONE
+                : "bg-white border-gray-200 hover:bg-gray-50"
+            }`}
           >
             <div className="font-semibold text-gray-800">{op.label}</div>
             <div className="text-xs text-gray-500 mt-1">{op.description}</div>

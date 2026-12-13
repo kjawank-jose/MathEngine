@@ -32,7 +32,7 @@ export function DifferentialEquationsPage() {
   const handleSave = async () => {
     if (!mutation.data) return;
     const data = mutation.data;
-
+    
     const traceId = crypto.randomUUID();
 
     await saveHistory({
@@ -47,8 +47,8 @@ export function DifferentialEquationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm">
-        <div className="grid grid-cols-2 gap-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 space-y-4 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Función incógnita
@@ -58,7 +58,7 @@ export function DifferentialEquationsPage() {
               value={functionName}
               onChange={(e) => setFunctionName(e.target.value)}
               maxLength={1}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
             />
           </div>
           <div>
@@ -70,7 +70,7 @@ export function DifferentialEquationsPage() {
               value={variableName}
               onChange={(e) => setVariableName(e.target.value)}
               maxLength={1}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+              className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
             />
           </div>
         </div>

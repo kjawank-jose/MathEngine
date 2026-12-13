@@ -165,7 +165,7 @@ export function AlgebraPage() {
             }}
             className={`p-4 rounded-lg border text-left transition-colors ${
               operation === op.id
-                ? "bg-blue-50 border-blue-300"
+                ? "bg-blue-50 border-boxstone-blue/50 shadow-sm" // <-- COLOR BOXSTONE
                 : "bg-white border-gray-200 hover:bg-gray-50"
             }`}
           >

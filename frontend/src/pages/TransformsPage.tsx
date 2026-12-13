@@ -34,7 +34,6 @@ export function TransformsPage() {
   const [lower, setLower] = useState("-pi");
   const [upper, setUpper] = useState("pi");
 
-  // ESTADO DEL SLIDER
   const [nTerms, setNTerms] = useState(5);
 
   const [originalPlot, setOriginalPlot] = useState<PlotData | null>(null);
@@ -64,7 +63,6 @@ export function TransformsPage() {
         });
       }
 
-      // Serie de Fourier incluye el número de términos
       return fourierSeries({
         expression,
         variable: timeVar,
@@ -82,7 +80,6 @@ export function TransformsPage() {
       const data = mutation.data as FourierSeriesData;
       const range = 3 * Math.PI;
 
-      // 1. Graficar la función original (Azul)
       const orig = await plotExpression({
         expression: data.input,
         variable: data.variable,
@@ -94,7 +91,6 @@ export function TransformsPage() {
       });
       setOriginalPlot(orig);
 
-      // 2. Graficar la serie (Roja)
       try {
         const series = await plotExpression({
           expression: data.result,
@@ -137,7 +133,7 @@ export function TransformsPage() {
                 value={timeVar}
                 onChange={(e) => setTimeVar(e.target.value)}
                 maxLength={1}
-                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
               />
             </div>
             <div>
@@ -148,7 +144,7 @@ export function TransformsPage() {
                 type="text"
                 value={lower}
                 onChange={(e) => setLower(e.target.value)}
-                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
               />
             </div>
             <div>
@@ -159,7 +155,7 @@ export function TransformsPage() {
                 type="text"
                 value={upper}
                 onChange={(e) => setUpper(e.target.value)}
-                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+                className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
               />
             </div>
           </div>
@@ -167,7 +163,7 @@ export function TransformsPage() {
           <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Número de términos de la serie:{" "}
-              <span className="font-bold text-blue-600">{nTerms}</span>
+              <span className="font-bold text-boxstone-blue">{nTerms}</span>
             </label>
             <input
               type="range"
@@ -175,7 +171,7 @@ export function TransformsPage() {
               max="20"
               value={nTerms}
               onChange={(e) => setNTerms(Number(e.target.value))}
-              className="w-full h-3 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-3 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-boxstone-blue"
             />
             <div className="flex justify-between text-xs text-gray-500 mt-1">
               <span>1</span>
@@ -197,7 +193,7 @@ export function TransformsPage() {
             value={timeVar}
             onChange={(e) => setTimeVar(e.target.value)}
             maxLength={1}
-            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
           />
         </div>
         <div>
@@ -209,7 +205,7 @@ export function TransformsPage() {
             value={freqVar}
             onChange={(e) => setFreqVar(e.target.value)}
             maxLength={1}
-            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base"
+            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
           />
         </div>
       </div>
@@ -236,7 +232,7 @@ export function TransformsPage() {
           <button
             onClick={() => plotMutation.mutate()}
             disabled={plotMutation.isPending}
-            className="w-full py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm flex justify-center items-center gap-2"
+            className="w-full py-3.5 min-h-[44px] bg-boxstone-green text-white rounded-lg font-medium hover:bg-green-800 transition-colors shadow-sm flex justify-center items-center gap-2"
           >
             {plotMutation.isPending
               ? "Generando gráfica..."
@@ -248,18 +244,10 @@ export function TransformsPage() {
           <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
         )}
 
-        {plotMutation.isError && (
-          <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
-        )}
-
-        {plotMutation.isError && (
-          <ErrorAlert error={plotMutation.error} onClose={() => plotMutation.reset()} />
-        )}
-
         {originalPlot && seriesPlot && (
           <GraphViewer
             data={originalPlot}
-            secondaryData={seriesPlot} // <--- ESTO ES CLAVE
+            secondaryData={seriesPlot}
             title="Comparación: Función Original vs. Serie de Fourier"
             primaryName="Función Original"
             secondaryName={`Serie Truncada (${nTerms} términos)`}
@@ -283,7 +271,7 @@ export function TransformsPage() {
             }}
             className={`p-4 rounded-lg border text-left transition-colors ${
               type === t.id
-                ? "bg-blue-50 border-blue-300"
+                ? "bg-blue-50 border-boxstone-blue/50 shadow-sm"
                 : "bg-white border-gray-200 hover:bg-gray-50"
             }`}
           >
@@ -293,7 +281,7 @@ export function TransformsPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 space-y-4 shadow-sm">
         {(type === "laplace" || type === "fourier") && (
           <div className="flex flex-col sm:flex-row gap-2 mb-4">
             <button
@@ -301,7 +289,11 @@ export function TransformsPage() {
                 setMode("direct");
                 mutation.reset();
               }}
-              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border ${mode === "direct" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
+              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border transition-colors ${
+                mode === "direct"
+                  ? "bg-blue-50 border-boxstone-blue/50 text-boxstone-blue"
+                  : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+              }`}
             >
               Transformada Directa
             </button>
@@ -310,7 +302,11 @@ export function TransformsPage() {
                 setMode("inverse");
                 mutation.reset();
               }}
-              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border ${mode === "inverse" ? "bg-blue-100 border-blue-300 text-blue-800" : "bg-white border-gray-200 text-gray-600"}`}
+              className={`flex-1 py-3 min-h-[44px] rounded-lg text-sm font-medium border transition-colors ${
+                mode === "inverse"
+                  ? "bg-blue-50 border-boxstone-blue/50 text-boxstone-blue"
+                  : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+              }`}
             >
               Transformada Inversa
             </button>

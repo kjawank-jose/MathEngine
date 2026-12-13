@@ -51,9 +51,11 @@ function parseMatrix(text: string): (number | string)[][] {
 
 export function LinearAlgebraPage() {
   const [operation, setOperation] = useState<Operation>("determinant");
-  const [matrixText, setMatrixText] = useState("1, 2\n3, 4");
-  const [equationsText, setEquationsText] = useState("x + y = 3\nx - y = 1");
-  const [variablesText, setVariablesText] = useState("x, y");
+
+  // Estados iniciales vacíos
+  const [matrixText, setMatrixText] = useState("");
+  const [equationsText, setEquationsText] = useState("");
+  const [variablesText, setVariablesText] = useState("");
 
   const mutation = useMutation<ResultData, Error, void>({
     mutationFn: async () => {
@@ -74,6 +76,20 @@ export function LinearAlgebraPage() {
   });
 
   const currentOp = OPERATIONS.find((op) => op.id === operation)!;
+
+  // Verificamos si el campo actual está vacío
+  const isInputEmpty =
+    operation === "solve_system"
+      ? equationsText.trim().length === 0
+      : matrixText.trim().length === 0;
+
+  // Función para limpiar todos los campos
+  const handleClear = () => {
+    setMatrixText("");
+    setEquationsText("");
+    setVariablesText("");
+    mutation.reset();
+  };
 
   const handleSave = async () => {
     if (!mutation.data) return;
@@ -112,16 +128,16 @@ export function LinearAlgebraPage() {
     if (operation === "determinant" || operation === "inverse") {
       return (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Matriz (filas separadas por saltos o barras)
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Matriz</label>
           <textarea
             value={matrixText}
             onChange={(e) => setMatrixText(e.target.value)}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+            className="w-full px-4 py-3 min-h-[100px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
+            placeholder={"Ejemplo:\n1, 2\n3, 4"}
             spellCheck={false}
           />
+          <p className="text-xs text-gray-500 mt-1">Separa las filas con Enter o /</p>
         </div>
       );
     }
@@ -138,7 +154,8 @@ export function LinearAlgebraPage() {
             value={equationsText}
             onChange={(e) => setEquationsText(e.target.value)}
             rows={4}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+            className="w-full px-4 py-3 min-h-[100px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
+            placeholder={"Ejemplo:\nx + y = 3\nx - y = 1"}
             spellCheck={false}
           />
         </div>
@@ -148,7 +165,8 @@ export function LinearAlgebraPage() {
             type="text"
             value={variablesText}
             onChange={(e) => setVariablesText(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg font-mono"
+            className="w-full px-4 py-3 min-h-[44px] border border-gray-300 rounded-lg font-mono text-base focus:outline-none focus:ring-2 focus:ring-boxstone-blue"
+            placeholder="Ej: x, y"
             autoComplete="off"
             spellCheck={false}
           />
@@ -202,9 +220,13 @@ export function LinearAlgebraPage() {
             key={op.id}
             onClick={() => {
               setOperation(op.id);
-              mutation.reset();
+              handleClear();
             }}
-            className={`p-4 rounded-lg border text-left transition-colors ${operation === op.id ? "bg-blue-50 border-blue-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
+            className={`p-4 rounded-lg border text-left transition-colors ${
+              operation === op.id
+                ? "bg-blue-50 border-boxstone-blue/50"
+                : "bg-white border-gray-200 hover:bg-gray-50"
+            }`}
           >
             <div className="font-semibold text-gray-800">{op.label}</div>
             <div className="text-xs text-gray-500 mt-1">{op.description}</div>
@@ -214,18 +236,35 @@ export function LinearAlgebraPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 shadow-sm"
+        className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 space-y-4 shadow-sm"
       >
         {renderMatrixField()}
         {renderSystemFields()}
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-blue-300 transition-colors"
-        >
-          {mutation.isPending ? "Calculando..." : "Calcular"}
-        </button>
+        {/* Contenedor de botones (Calcular y Limpiar) */}
+        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
+          <button
+            type="submit"
+            disabled={mutation.isPending || isInputEmpty}
+            // Usamos condicionales directos para forzar el color gris cuando está vacío
+            className={`w-full sm:w-auto px-6 py-3.5 min-h-[44px] rounded-lg font-medium transition-colors ${
+              mutation.isPending || isInputEmpty
+                ? "bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed"
+                : "bg-boxstone-blue text-white hover:bg-boxstone-dark shadow-sm"
+            }`}
+          >
+            {mutation.isPending ? "Calculando..." : "Calcular"}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleClear}
+            disabled={mutation.isPending || (matrixText === "" && equationsText === "")}
+            className="w-full sm:w-auto px-6 py-3.5 min-h-[44px] bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+          >
+            Limpiar
+          </button>
+        </div>
       </form>
 
       {mutation.isError && <ErrorAlert error={mutation.error} onClose={() => mutation.reset()} />}

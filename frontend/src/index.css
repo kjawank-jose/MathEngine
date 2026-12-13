@@ -8,6 +8,17 @@
 @import "katex/dist/katex.min.css";
 
 /* ---------------------------------------------------------------------------
+   Colores de la marca BoxStone (Tailwind v4)
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-boxstone-blue: #0066ff;
+  --color-boxstone-dark: #004cd6;
+  --color-boxstone-green: #0b6623;
+  --color-boxstone-gray: #9ca3af;
+  --color-boxstone-gold: #eab308;
+}
+
+/* ---------------------------------------------------------------------------
    Estilos base de MathEngine
    --------------------------------------------------------------------------- */
 
@@ -53,7 +64,6 @@ body {
   overflow-y: hidden;
 }
 
-/* En pantallas de celular (menos de 640px), reducimos un poco el tamaño de las fórmulas */
 @media (max-width: 640px) {
   .katex {
     font-size: 0.95em;
@@ -63,7 +73,7 @@ body {
   }
 }
 
-/* Ocultar el icono nativo del teclado de MathLive para evitar redundancia */
+/* Ocultar el icono nativo del teclado de MathLive */
 math-field::part(virtual-keyboard-toggle) {
   display: none;
 }

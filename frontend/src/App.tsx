@@ -30,12 +30,22 @@ function App() {
   return (
     <div className="min-h-dvh bg-gray-50 flex flex-col">
       <header className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-2 sm:py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">MathEngine</h1>
-            <p className="hidden sm:block text-sm text-gray-500">
-              Plataforma de resolución matemática y científica
-            </p>
+        <div className="max-w-6xl mx-auto px-4 py-2 sm:py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {/* El logo de BoxStone */}
+            <img
+              src="/boxstone-logo.png"
+              alt="BoxStone Logo"
+              className="h-10 sm:h-12 w-auto object-contain"
+            />
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">
+                MathEngine
+              </h1>
+              <p className="hidden sm:block text-xs text-gray-500 mt-1">
+                Plataforma de resolución matemática y científica
+              </p>
+            </div>
           </div>
           <span className="hidden sm:inline text-xs text-gray-400">v1.0.0</span>
         </div>
@@ -84,7 +94,7 @@ function TabButton({ active, onClick, label, shortLabel }: TabButtonProps) {
       onClick={onClick}
       className={`min-h-[44px] px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center justify-center whitespace-nowrap snap-start ${
         active
-          ? "border-blue-600 text-blue-600"
+          ? "border-boxstone-blue text-boxstone-blue" // <-- COLOR BOXSTONE
           : "border-transparent text-gray-600 hover:text-gray-900"
       }`}
     >
